@@ -2,10 +2,10 @@ package com.ecommerce.resource;
 
 import com.ecommerce.dto.ProdutoRequestDTO;
 import com.ecommerce.dto.ProdutoResponseDTO;
-import com.ecommerce.dto.ProdutoImagemDTO;
 import com.ecommerce.dto.PageResponse;
 import com.ecommerce.service.ProdutoService;
 import jakarta.validation.Valid;
+import jakarta.validation.constraints.NotNull;
 import jakarta.ws.rs.*;
 import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.Response;
@@ -44,11 +44,14 @@ public class ProdutoResource {
     @Path("/{id}/imagem")
     @Produces({"image/png", "image/jpeg"})
     public Response buscarImagem(@PathParam("id") Long id) {
-        ProdutoImagemDTO imagem = service.buscarImagem(id);
-        return Response.ok(imagem.conteudo(), imagem.tipo())
-                .header("X-Content-Type-Options", "nosniff")
-                .header("Cache-Control", "no-cache")
-                .build();
+        return ArquivoResponse.imagem(service.buscarImagem(id), null);
+    }
+
+    @GET
+    @Path("/{id}/imagem/download")
+    @Produces({"image/png", "image/jpeg"})
+    public Response baixarImagem(@PathParam("id") Long id) {
+        return ArquivoResponse.imagem(service.buscarImagem(id), "produto-" + id);
     }
 
     @POST
@@ -62,6 +65,14 @@ public class ProdutoResource {
     @Path("/{id}")
     public ProdutoResponseDTO editar(@PathParam("id") Long id, @Valid ProdutoRequestDTO produto) {
         return service.editar(id, produto);
+    }
+
+    public record PublicacaoLoja(@NotNull Boolean publicado) {}
+
+    @PUT
+    @Path("/{id}/publicacao")
+    public ProdutoResponseDTO alterarPublicacao(@PathParam("id") Long id, @NotNull @Valid PublicacaoLoja dados) {
+        return service.alterarPublicacaoLoja(id, dados.publicado());
     }
 
     @DELETE

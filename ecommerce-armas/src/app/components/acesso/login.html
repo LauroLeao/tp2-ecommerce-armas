@@ -33,7 +33,7 @@
         </button>
       </form>
       <div class="login-divider"><span>ou</span></div>
-      <a mat-stroked-button class="secondary-button login-register" routerLink="/cadastro">Criar conta de cliente</a>
+      <a mat-stroked-button class="secondary-button login-register" routerLink="/cadastro" [queryParams]="retornarCompra ? { retorno: 'finalizar-compra' } : {}">Criar conta de cliente</a>
       <p class="login-hint">O acesso administrativo é configurado pelo responsável do sistema.</p>
     </div>
   </section>

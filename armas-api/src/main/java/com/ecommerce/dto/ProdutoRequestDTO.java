@@ -31,5 +31,6 @@ public record ProdutoRequestDTO(
 
         String imagemBase64,
 
-        boolean removerImagem) {
+        boolean removerImagem,
+        Boolean publicadoLoja) {
 }

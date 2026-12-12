@@ -1,3 +1,4 @@
+import { API_BASE_URL } from '../../config/api-base';
 import { CommonModule, isPlatformBrowser } from '@angular/common';
 import { ChangeDetectorRef, Component, OnInit, PLATFORM_ID, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
@@ -18,6 +19,7 @@ interface ResumoCliente { pedidos: number; pendentes: number; recentes: Pedido[]
   styleUrl: './painel.css',
 })
 export class Painel implements OnInit {
+  readonly fotoPerfilUrl = `${API_BASE_URL}/auth/me/foto`;
   private readonly http = inject(HttpClient);
   private readonly cd = inject(ChangeDetectorRef);
   private readonly browser = isPlatformBrowser(inject(PLATFORM_ID));
@@ -39,12 +41,12 @@ export class Painel implements OnInit {
     this.erro = '';
     this.carregando = true;
     if (perfil === 'ADMIN') {
-      this.http.get<ResumoAdmin>('http://localhost:8080/painel/admin').subscribe({
+      this.http.get<ResumoAdmin>(`${API_BASE_URL}/painel/admin`).subscribe({
         next: (dados) => { this.resumoAdmin = dados; this.carregando = false; this.cd.markForCheck(); },
         error: () => this.falhou(),
       });
     } else {
-      this.http.get<ResumoCliente>('http://localhost:8080/painel/cliente').subscribe({
+      this.http.get<ResumoCliente>(`${API_BASE_URL}/painel/cliente`).subscribe({
         next: (dados) => { this.resumoCliente = dados; this.carregando = false; this.cd.markForCheck(); },
         error: () => this.falhou(),
       });

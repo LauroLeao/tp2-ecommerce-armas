@@ -1,6 +1,7 @@
 package com.ecommerce.dto;
 
 import com.ecommerce.model.Produto;
+import com.ecommerce.model.TipoLoja;
 
 public record ProdutoResponseDTO(
         Long id,
@@ -16,7 +17,10 @@ public record ProdutoResponseDTO(
         String modeloNome,
         Long fornecedorId,
         String fornecedorNome,
-        String imagemUrl) {
+        String imagemUrl,
+        String codigoLoja,
+        Boolean publicadoLoja,
+        boolean elegivelLoja) {
 
     public static ProdutoResponseDTO from(Produto produto) {
         return new ProdutoResponseDTO(
@@ -33,6 +37,7 @@ public record ProdutoResponseDTO(
                 produto.modelo == null ? null : produto.modelo.nome,
                 produto.fornecedor == null ? null : produto.fornecedor.id,
                 produto.fornecedor == null ? null : produto.fornecedor.nome,
-                produto.imagem == null ? null : "/produtos/" + produto.id + "/imagem?v=" + produto.imagem.getId());
+                produto.imagem == null ? null : "/produtos/" + produto.id + "/imagem?v=" + produto.imagem.getId(),
+                produto.codigoLoja, produto.publicadoLoja, TipoLoja.doProduto(produto) != null);
     }
 }

@@ -3,11 +3,11 @@ package com.ecommerce.resource;
 import com.ecommerce.dto.PedidoResponseDTO;
 import com.ecommerce.model.Cliente;
 import com.ecommerce.model.Pedido;
-import com.ecommerce.model.Produto;
 import com.ecommerce.model.StatusPedido;
 import com.ecommerce.model.Usuario;
+import com.ecommerce.repository.ProdutoRepository;
 import com.ecommerce.service.PedidoService;
-import io.quarkus.security.identity.SecurityIdentity;
+import com.ecommerce.service.identity.ContaService;
 import jakarta.annotation.security.RolesAllowed;
 import jakarta.ws.rs.GET;
 import jakarta.ws.rs.Path;
@@ -18,12 +18,14 @@ import java.util.List;
 @Path("/painel")
 @Produces(MediaType.APPLICATION_JSON)
 public class PainelResource {
-    private final SecurityIdentity identidade;
+    private final ContaService contas;
     private final PedidoService pedidos;
+    private final ProdutoRepository produtos;
 
-    public PainelResource(SecurityIdentity identidade, PedidoService pedidos) {
-        this.identidade = identidade;
+    public PainelResource(ContaService contas, PedidoService pedidos, ProdutoRepository produtos) {
+        this.contas = contas;
         this.pedidos = pedidos;
+        this.produtos = produtos;
     }
 
     public record ResumoAdmin(long produtos, long semEstoque, long clientes, long pedidosPendentes,
@@ -34,7 +36,7 @@ public class PainelResource {
     @Path("/admin")
     @RolesAllowed("ADMIN")
     public ResumoAdmin admin() {
-        return new ResumoAdmin(Produto.count(), Produto.count("estoque <= 0"), Cliente.count(),
+        return new ResumoAdmin(produtos.contarAtivos(), produtos.contarAtivosSemEstoque(), Cliente.count(),
                 Pedido.count("status", StatusPedido.PENDENTE),
                 Pedido.count("status", StatusPedido.CONFIRMADO));
     }
@@ -43,7 +45,7 @@ public class PainelResource {
     @Path("/cliente")
     @RolesAllowed("CLIENTE")
     public ResumoCliente cliente() {
-        Usuario usuario = Usuario.find("email", identidade.getPrincipal().getName()).firstResult();
+        Usuario usuario = contas.usuarioAtual();
         if (usuario == null || usuario.cliente == null) throw new jakarta.ws.rs.ForbiddenException();
         List<PedidoResponseDTO> todos = pedidos.listar(usuario.cliente.id);
         long pendentes = todos.stream().filter(p -> p.status() == StatusPedido.PENDENTE).count();

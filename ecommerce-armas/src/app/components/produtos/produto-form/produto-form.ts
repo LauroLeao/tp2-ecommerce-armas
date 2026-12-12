@@ -37,6 +37,13 @@ import { forkJoin, Subscription } from 'rxjs';
 })
 export class ProdutoForm implements OnInit, OnDestroy {
   formGroup!: FormGroup;
+  private produtoOriginal?: Produto;
+
+  get publicadoElegivel(): boolean {
+    const id = Number(this.formGroup?.get('categoriaId')?.value);
+    if (this.produtoOriginal?.categoriaId === id && this.produtoOriginal.elegivelLoja) return true;
+    return this.categorias.some(categoria => categoria.id === id && categoria.elegivelLoja === true);
+  }
   categorias: Categoria[] = [];
   marcas: Marca[] = [];
   modelos: Modelo[] = [];
@@ -74,6 +81,14 @@ export class ProdutoForm implements OnInit, OnDestroy {
 
   get editando(): boolean {
     return !!this.formGroup?.get('id')?.value;
+  }
+
+  get imagemDownloadUrl(): string | null {
+    const preview = this.imagemPreview();
+    if (!this.editando || !preview || this.imagemBase64 || this.removerImagem) {
+      return null;
+    }
+    return preview.split('?')[0] + '/download';
   }
 
   get ocupado(): boolean {
@@ -118,6 +133,7 @@ export class ProdutoForm implements OnInit, OnDestroy {
 
   ngOnInit(): void {
     const produto: Produto | undefined = this.activatedRoute.snapshot.data['produto'];
+    this.produtoOriginal = produto;
     this.imagemPreview.set(this.produtoService.obterUrlImagem(produto?.imagemUrl));
     this.nomeImagem.set(this.imagemPreview() ? 'Imagem atual do produto' : '');
 
@@ -132,8 +148,9 @@ export class ProdutoForm implements OnInit, OnDestroy {
       ],
       categoriaId: [produto?.categoriaId ?? null, Validators.required],
       marcaId: [produto?.marcaId ?? null, Validators.required],
-      modeloId: [produto?.modeloId ?? null, Validators.required],
-      fornecedorId: [produto?.fornecedorId ?? null],
+      modeloId: [{ value: produto?.modeloId ?? null, disabled: true }, Validators.required],
+      fornecedorId: [{ value: produto?.fornecedorId ?? null, disabled: true }],
+      publicadoLoja: [produto?.publicadoLoja ?? false],
     });
 
     this.marcaService.listar().subscribe({
@@ -179,6 +196,10 @@ export class ProdutoForm implements OnInit, OnDestroy {
     this.fornecedores = [];
     this.erroVinculos = '';
     this.carregandoVinculos = !!marcaId;
+    const modelo = this.formGroup.controls['modeloId'];
+    const fornecedor = this.formGroup.controls['fornecedorId'];
+    modelo.disable({ emitEvent: false });
+    fornecedor.disable({ emitEvent: false });
     if (!marcaId) return;
     this.consultaVinculos = forkJoin({
       modelos: this.modeloService.listar(Number(marcaId)),
@@ -187,6 +208,8 @@ export class ProdutoForm implements OnInit, OnDestroy {
       next: ({ modelos, fornecedores }) => {
         this.modelos = modelos;
         this.fornecedores = fornecedores;
+        modelo.enable({ emitEvent: false });
+        fornecedor.enable({ emitEvent: false });
         this.carregandoVinculos = false;
         this.changeDetector.markForCheck();
       },
@@ -290,7 +313,7 @@ export class ProdutoForm implements OnInit, OnDestroy {
   salvar(): void {
     if (this.ocupado || this.carregandoImagem() || this.carregandoVinculos) return;
     this.erro = '';
-    if (this.formGroup.invalid) {
+    if (this.formGroup.invalid || this.formGroup.controls['modeloId'].disabled) {
       this.formGroup.markAllAsTouched();
       this.erro = 'Confira os campos destacados antes de salvar.';
       return;
@@ -306,6 +329,7 @@ export class ProdutoForm implements OnInit, OnDestroy {
       modeloId: Number(valores.modeloId),
       fornecedorId: valores.fornecedorId ? Number(valores.fornecedorId) : null,
     };
+    if (this.publicadoElegivel) produto.publicadoLoja = valores.publicadoLoja === true;
     if (this.imagemBase64) {
       produto.imagemBase64 = this.imagemBase64;
     } else if (this.removerImagem) {
@@ -334,7 +358,7 @@ export class ProdutoForm implements OnInit, OnDestroy {
   excluir(): void {
     if (this.ocupado) return;
     const id = this.formGroup.get('id')?.value;
-    if (id && confirm('Deseja excluir este produto?')) {
+    if (id && confirm('Deseja excluir este produto do estoque?')) {
       this.erro = '';
       this.excluindo = true;
       this.produtoService.excluir(id).subscribe({

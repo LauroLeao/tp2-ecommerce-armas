@@ -29,7 +29,7 @@
 
 @if (resumoCliente; as resumo) {
   <section class="dashboard-grid" aria-label="Resumo da conta">
-    <article class="panel dashboard-card"><span>Meus pedidos</span><strong>{{ resumo.pedidos }}</strong><small>Pedidos vinculados ao seu cadastro</small></article>
+    <a class="panel dashboard-card" routerLink="/meus-pedidos"><span>Meus pedidos</span><strong>{{ resumo.pedidos }}</strong><small>Ver histórico e detalhes →</small></a>
     <article class="panel dashboard-card"><span>Aguardando confirmação</span><strong>{{ resumo.pendentes }}</strong><small>Pedidos pendentes</small></article>
   </section>
   <div class="customer-grid">
@@ -51,7 +51,7 @@
     <aside class="panel dashboard-section">
       <div class="panel-heading"><h2>Meu perfil</h2></div>
       <div class="profile-summary">
-        @if (cliente?.fotoUrl) { <img class="profile-photo" src="http://localhost:8080/auth/me/foto" alt="Foto de perfil" /> }
+        @if (cliente?.fotoUrl) { <img class="profile-photo" [src]="fotoPerfilUrl" alt="Foto de perfil" /> }
         @else { <span class="profile-photo profile-placeholder"><mat-icon svgIcon="person_outline"></mat-icon></span> }
         <strong>{{ cliente?.nome || auth.usuario()?.nome }}</strong>
         <span>{{ cliente?.email || auth.usuario()?.email }}</span>

@@ -1,3 +1,4 @@
+import { API_BASE_URL } from '../config/api-base';
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
@@ -5,7 +6,7 @@ import { Categoria } from '../models/categoria.model';
 
 @Injectable({ providedIn: 'root' })
 export class CategoriaService {
-  private readonly apiUrl = 'http://localhost:8080/categorias';
+  private readonly apiUrl = `${API_BASE_URL}/categorias`;
 
   constructor(private http: HttpClient) {}
 

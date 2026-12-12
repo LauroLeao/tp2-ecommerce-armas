@@ -17,5 +17,7 @@ public interface ProdutoService {
 
     ProdutoResponseDTO editar(Long id, ProdutoRequestDTO produto);
 
+    ProdutoResponseDTO alterarPublicacaoLoja(Long id, boolean publicado);
+
     void excluir(Long id);
 }

@@ -96,7 +96,7 @@
       </mat-form-field>
 
       @if (tipo === 'modelos' || tipo === 'fornecedores') {
-        <mat-form-field appearance="outline">
+        <mat-form-field appearance="outline" floatLabel="always">
           <mat-label>Marca vinculada</mat-label>
           <mat-select formControlName="marcaId" required>
             @for (marca of marcas; track marca.id) {

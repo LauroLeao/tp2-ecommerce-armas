@@ -13,6 +13,9 @@ export interface Produto {
   fornecedorId?: number | null;
   fornecedorNome?: string | null;
   imagemUrl?: string | null;
+  codigoLoja?: string | null;
+  publicadoLoja?: boolean | null;
+  elegivelLoja?: boolean;
 }
 
 export type ProdutoRequest = Pick<Produto, 'nome' | 'descricao' | 'preco' | 'estoque' | 'categoriaId'> & {
@@ -20,4 +23,5 @@ export type ProdutoRequest = Pick<Produto, 'nome' | 'descricao' | 'preco' | 'est
   fornecedorId?: number | null;
   imagemBase64?: string;
   removerImagem?: boolean;
+  publicadoLoja?: boolean;
 };

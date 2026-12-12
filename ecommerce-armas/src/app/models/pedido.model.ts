@@ -16,6 +16,9 @@ export interface Pedido {
   status: StatusPedido;
   total: number;
   itens: ItemPedido[];
+  enderecoEntrega?: string | null;
+  entregaLoja?: 'RETIRADA' | 'PADRAO' | null;
+  frete?: number | null;
 }
 
 export interface PedidoRequest {

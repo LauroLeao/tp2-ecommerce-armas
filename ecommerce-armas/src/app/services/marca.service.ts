@@ -1,3 +1,4 @@
+import { API_BASE_URL } from '../config/api-base';
 import { HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
@@ -5,7 +6,7 @@ import { Marca, MarcaRequest } from '../models/marca.model';
 
 @Injectable({ providedIn: 'root' })
 export class MarcaService {
-  private readonly apiUrl = 'http://localhost:8080/marcas';
+  private readonly apiUrl = `${API_BASE_URL}/marcas`;
   constructor(private http: HttpClient) {}
 
   listar(): Observable<Marca[]> { return this.http.get<Marca[]>(this.apiUrl); }

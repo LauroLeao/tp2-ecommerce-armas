@@ -18,6 +18,8 @@ import com.ecommerce.repository.EstadoRepository;
 import com.ecommerce.repository.MunicipioRepository;
 import com.ecommerce.service.ClienteService;
 import com.ecommerce.service.ProdutoImagemValidator;
+import com.ecommerce.service.storage.ArquivoStorageService;
+import com.ecommerce.service.identity.ContaService;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.transaction.Transactional;
 
@@ -31,13 +33,17 @@ public class ClienteServiceImpl implements ClienteService {
     private final EstadoRepository estadoRepository;
     private final MunicipioRepository municipioRepository;
     private final ProdutoImagemValidator imagemValidator;
+    private final ArquivoStorageService arquivos;
+    private final ContaService contas;
 
     public ClienteServiceImpl(ClienteRepository repository, EstadoRepository estadoRepository,
-            MunicipioRepository municipioRepository, ProdutoImagemValidator imagemValidator) {
+            MunicipioRepository municipioRepository, ProdutoImagemValidator imagemValidator, ArquivoStorageService arquivos, ContaService contas) {
         this.repository = repository;
         this.estadoRepository = estadoRepository;
         this.municipioRepository = municipioRepository;
         this.imagemValidator = imagemValidator;
+        this.arquivos = arquivos;
+        this.contas = contas;
     }
 
     @Override
@@ -69,7 +75,7 @@ public class ClienteServiceImpl implements ClienteService {
         if (foto == null) {
             throw new ResourceNotFoundException("Foto do cliente nao encontrada");
         }
-        return new ProdutoImagemDTO(foto.conteudo, foto.tipo);
+        return new ProdutoImagemDTO(arquivos.recuperar(foto.objectKey, foto.conteudo), foto.tipo);
     }
 
     @Override
@@ -88,7 +94,7 @@ public class ClienteServiceImpl implements ClienteService {
         Cliente cliente = encontrarCliente(id);
         preencher(cliente, dados);
         Usuario conta = Usuario.find("cliente.id", id).firstResult();
-        if (conta != null) conta.email = cliente.email;
+        contas.atualizarEmail(conta, cliente.email);
         confirmarAlteracoes();
         return ClienteResponseDTO.from(cliente);
     }
@@ -100,7 +106,9 @@ public class ClienteServiceImpl implements ClienteService {
         if (Pedido.count("cliente.id", id) > 0) {
             throw new CadastroException("O cliente possui pedidos. Preserve o historico de compras.", 409);
         }
-        Usuario.delete("cliente.id", id);
+        if (cliente.foto != null) arquivos.excluirAposCommit(cliente.foto.objectKey);
+        Usuario conta = Usuario.find("cliente.id", id).firstResult();
+        contas.excluir(conta);
         repository.delete(cliente);
     }
 
@@ -141,12 +149,15 @@ public class ClienteServiceImpl implements ClienteService {
         cliente.municipio = municipio;
         cliente.endereco = cliente.logradouro + ", " + cliente.numero + " - "
                 + municipio.nome + "/" + municipio.estado.sigla;
-        if (dados.removerFoto()) {
-            cliente.foto = null;
-        } else if (imagemValidada != null) {
-            ClienteFoto foto = new ClienteFoto();
-            foto.conteudo = imagemValidada.conteudo;
-            foto.tipo = imagemValidada.tipo;
+        if (dados.removerFoto() || imagemValidada != null) {
+            if (cliente.foto != null) arquivos.excluirAposCommit(cliente.foto.objectKey);
+            ClienteFoto foto = null;
+            if (imagemValidada != null) {
+                foto = new ClienteFoto();
+                foto.tipo = imagemValidada.tipo;
+                foto.objectKey = arquivos.salvar("clientes", imagemValidada.conteudo, foto.tipo);
+                foto.conteudo = new byte[0];
+            }
             cliente.foto = foto;
         }
     }

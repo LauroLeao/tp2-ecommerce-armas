@@ -1,0 +1,87 @@
+<div class="loja-largura loja-espaco">
+  <nav class="loja-migalhas" aria-label="Localização"><a routerLink="/">Início</a><span aria-hidden="true">/</span><a routerLink="/carrinho">Carrinho</a><span aria-hidden="true">/</span><span>Finalização</span></nav>
+  <div class="loja-titulo"><h1>Finalizar compra</h1></div>
+  @if (loja.carregando()) {
+    <p class="loja-mensagem" role="status">Conferindo os itens…</p>
+  } @else if (!loja.prontoParaComprar()) {
+    <div class="loja-mensagem"><p>{{ loja.erro() || 'Revise o carrinho para continuar.' }}</p><a class="loja-botao" routerLink="/carrinho">Ver carrinho</a></div>
+  } @else {
+    <div class="loja-colunas">
+      <div class="loja-etapas">
+        <section class="loja-etapa">
+          <h2><span>1</span> Seus dados</h2>
+          @if (auth.usuario(); as usuario) {
+            @if (usuario.perfil === 'CLIENTE') {
+              <p><strong>{{ usuario.nome }}</strong><br><span>{{ usuario.email }}</span></p>
+            } @else {
+              <p>Use uma conta de cliente para confirmar uma compra simulada.</p>
+              <a class="loja-secundario" routerLink="/painel">Ir para o painel</a>
+            }
+          } @else {
+            <p>Identifique-se para receber o pedido na sua conta.</p>
+            <div class="loja-botoes">
+              <a class="loja-botao" routerLink="/login" [queryParams]="{ retorno: 'finalizar-compra' }">Entrar</a>
+              <a class="loja-secundario" routerLink="/cadastro" [queryParams]="{ retorno: 'finalizar-compra' }">Criar conta</a>
+            </div>
+          }
+        </section>
+        <section class="loja-etapa">
+          <h2><span>2</span> Entrega</h2>
+          <fieldset class="loja-entregas" [disabled]="enviando()">
+            <legend class="loja-sr">Forma de entrega</legend>
+            <label><input type="radio" name="entrega" [checked]="loja.entrega() === 'PADRAO'" (change)="selecionarEntrega('PADRAO')">
+              <span><strong>Entrega padrão</strong><small>Frete demonstrativo</small></span><strong>{{ loja.fretePadrao / 100 | currency:'BRL' }}</strong>
+            </label>
+            <label><input type="radio" name="entrega" [checked]="loja.entrega() === 'RETIRADA'" (change)="selecionarEntrega('RETIRADA')">
+              <span><strong>Retirada simulada</strong><small>Sem endereço de entrega</small></span><strong>Grátis</strong>
+            </label>
+          </fieldset>
+          @if (loja.entrega() === 'PADRAO') {
+            <fieldset class="loja-endereco" [formGroup]="endereco" [disabled]="enviando()">
+              <legend class="loja-sr">Endereço de entrega</legend>
+              <div class="loja-endereco-cep">
+                <label>CEP <input formControlName="cep" inputmode="numeric" autocomplete="postal-code" maxlength="9" placeholder="00000-000"></label>
+                <button type="button" class="loja-secundario" (click)="consultarCep()" [disabled]="consultando()">{{ consultando() ? 'Buscando…' : 'Buscar CEP' }}</button>
+              </div>
+              @if (consultaCep()) { <p class="loja-ajuda" role="status">{{ consultaCep() }}</p> }
+              <div class="loja-campos">
+                <label class="loja-campo-largo">Rua <input formControlName="logradouro" maxlength="120" autocomplete="address-line1" required></label>
+                <label>Número <input formControlName="numero" maxlength="20" required></label>
+                <label>Complemento <input formControlName="complemento" maxlength="120" autocomplete="address-line2"></label>
+                <label>Bairro <input formControlName="bairro" maxlength="100" required></label>
+                <label>Município <input formControlName="municipio" maxlength="100" autocomplete="address-level2" required></label>
+                <label><span id="loja-uf-label">UF</span><select aria-labelledby="loja-uf-label" formControlName="uf" autocomplete="address-level1" required><option value="">Selecione</option>
+                  @for (uf of ufs; track uf) { <option [value]="uf">{{ uf }}</option> }
+                </select></label>
+              </div>
+            </fieldset>
+          }
+        </section>
+        <section class="loja-etapa">
+          <h2><span>3</span> Pagamento</h2>
+          <p><strong>Pagamento simulado</strong><br><span>A confirmação gera um pedido para demonstração.</span></p>
+          <label class="loja-aceite"><input type="checkbox" [checked]="aceito()" [disabled]="enviando()" (change)="aceito.set($any($event.target).checked)"> Estou ciente de que esta é uma compra simulada.</label>
+        </section>
+      </div>
+      <aside class="loja-resumo" aria-label="Resumo do pedido">
+        <h2>Resumo do pedido</h2>
+        <ul class="loja-resumo-itens">
+          @for (linha of loja.linhas(); track linha.codigo) {
+            @if (linha.produto; as item) {
+              <li><img [src]="loja.foto(item)" alt=""><span>{{ item.nome }}<small>Qtd. {{ linha.quantidade }}</small></span><strong>{{ item.preco * linha.quantidade | currency:'BRL' }}</strong></li>
+            }
+          }
+        </ul>
+        <div><span>Subtotal</span><strong>{{ loja.subtotal() / 100 | currency:'BRL' }}</strong></div>
+        <div><span>Entrega</span><strong>{{ loja.frete() / 100 | currency:'BRL' }}</strong></div>
+        <div class="loja-resumo-total"><span>Total</span><strong>{{ (loja.subtotal() + loja.frete()) / 100 | currency:'BRL' }}</strong></div>
+        @if (erro()) { <p class="loja-erro" role="alert">{{ erro() }}</p> }
+        <button type="button" class="loja-botao loja-botao-bloco"
+          [disabled]="auth.usuario()?.perfil !== 'CLIENTE' || enviando()" (click)="confirmar()">
+          {{ enviando() ? 'Confirmando…' : 'Confirmar pedido simulado' }}
+        </button>
+        <a class="loja-voltar" routerLink="/carrinho">← Voltar ao carrinho</a>
+      </aside>
+    </div>
+  }
+</div>

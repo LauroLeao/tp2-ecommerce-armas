@@ -8,7 +8,7 @@
     <mat-icon svgIcon="add"></mat-icon>Registrar pedido
   </button>
 </header>
-<p class="order-note">Registro administrativo: a loja pública ainda não possui carrinho nem pagamento. Somente pedidos confirmados representam compras concluídas.</p>
+<p class="order-note">Os pedidos podem ser registrados no painel ou gerados pelo carrinho da loja. A confirmação desconta o estoque. O pagamento na loja é simulado.</p>
 @if (erro) { <p class="feedback error" role="alert">{{ erro }}</p> }
 @if (aviso) { <p class="feedback success" role="status">{{ aviso }}</p> }
 
@@ -70,6 +70,12 @@
         <p>Cliente: {{ pedido.clienteNome }}</p>
         <p>Data: {{ pedido.criadoEm | date:'dd/MM/yyyy HH:mm' }}</p>
         <p>Status: {{ pedido.status }}</p>
+        @if (pedido.entregaLoja) {
+          <p><strong>Origem</strong> · Loja online</p>
+          <p><strong>Entrega</strong> · {{ pedido.entregaLoja === 'RETIRADA' ? 'Retirada simulada' : 'Entrega padrão' }}</p>
+          @if (pedido.enderecoEntrega) { <p>{{ pedido.enderecoEntrega }}</p> }
+          <p><strong>Frete</strong> · {{ (pedido.frete ?? 0) | currency:'BRL' }}</p>
+        }
         <h3>Produtos do pedido</h3>
         @for (item of pedido.itens; track item.produtoId) {
           <div class="detail-item">
@@ -85,7 +91,7 @@
             <button mat-stroked-button class="secondary-button" type="button" (click)="alterarStatus('CANCELADO')" [disabled]="alterandoStatus">Cancelar</button>
           </div>
         } @else if (pedido.status === 'CONFIRMADO') {
-          <button mat-stroked-button class="secondary-button" type="button" (click)="alterarStatus('CANCELADO')" [disabled]="alterandoStatus">Cancelar e devolver estoque</button>
+          <button mat-stroked-button class="secondary-button" type="button" (click)="alterarStatus('CANCELADO')" [disabled]="alterandoStatus">Cancelar pedido</button>
         }
       </div>
     } @else {

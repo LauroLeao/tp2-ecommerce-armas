@@ -223,7 +223,7 @@ export class PedidoAdmin implements OnInit {
         this.alterandoStatus = false;
         this.aviso = status === 'CONFIRMADO'
           ? 'Pedido confirmado. O estoque foi atualizado.'
-          : 'Pedido cancelado. O estoque foi devolvido quando necessário.';
+          : 'Pedido cancelado. O estoque dos produtos ativos foi ajustado quando necessário.';
         this.carregarPedidos();
       },
       error: (resposta) => {

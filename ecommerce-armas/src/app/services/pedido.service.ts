@@ -1,3 +1,4 @@
+import { API_BASE_URL } from '../config/api-base';
 import { Injectable } from '@angular/core';
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable } from 'rxjs';
@@ -5,7 +6,7 @@ import { Pedido, PedidoRequest, StatusPedido } from '../models/pedido.model';
 
 @Injectable({ providedIn: 'root' })
 export class PedidoService {
-  private readonly apiUrl = 'http://localhost:8080/pedidos';
+  private readonly apiUrl = `${API_BASE_URL}/pedidos`;
 
   constructor(private http: HttpClient) {}
 

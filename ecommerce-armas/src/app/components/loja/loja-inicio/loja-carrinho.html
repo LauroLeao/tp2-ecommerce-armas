@@ -1,0 +1,56 @@
+<div class="loja-largura loja-espaco">
+  <nav class="loja-migalhas" aria-label="Localização"><a routerLink="/">Início</a><span aria-hidden="true">/</span><span>Carrinho</span></nav>
+  <div class="loja-titulo"><h1>Carrinho de compras</h1></div>
+  @if (loja.carregando()) { <p class="loja-mensagem" role="status">Atualizando carrinho…</p> }
+  @else if (loja.erro()) {
+    <div class="loja-mensagem" role="alert">{{ loja.erro() }} <button type="button" class="loja-secundario" (click)="loja.carregar()">Tentar novamente</button></div>
+  } @else if (!loja.linhas().length) {
+    <div class="loja-mensagem">
+      <h2>Seu carrinho está vazio</h2>
+      <a class="loja-botao" routerLink="/loja">Explorar produtos</a>
+    </div>
+  } @else {
+    <div class="loja-colunas">
+      <div>
+        <ul class="loja-cart-lista" aria-label="Itens do carrinho">
+          @for (linha of loja.linhas(); track linha.codigo) {
+            <li class="loja-cart-item">
+              @if (linha.produto; as item) {
+                <a [routerLink]="['/loja/produto', item.codigo]" class="loja-cart-foto"><img [src]="loja.foto(item)" [alt]="item.nome"></a>
+                <div class="loja-cart-nome">
+                  <a [routerLink]="['/loja/produto', item.codigo]"><strong>{{ item.nome }}</strong></a>
+                  <span>{{ item.preco | currency:'BRL' }} por unidade</span>
+                  @if (linha.quantidade > item.estoque) { <span class="loja-erro">Disponíveis: {{ item.estoque }}</span> }
+                </div>
+                <div class="loja-quantidade">
+                  <button type="button" [attr.aria-label]="'Diminuir quantidade de ' + item.nome" (click)="loja.definirQuantidade(item.codigo, linha.quantidade - 1)">−</button>
+                  <span>{{ linha.quantidade }}</span>
+                  <button type="button" [attr.aria-label]="'Aumentar quantidade de ' + item.nome"
+                    [disabled]="linha.quantidade >= item.estoque || linha.quantidade >= 99"
+                    (click)="loja.definirQuantidade(item.codigo, linha.quantidade + 1)">+</button>
+                </div>
+                <strong>{{ item.preco * linha.quantidade | currency:'BRL' }}</strong>
+              } @else {
+                <strong class="loja-cart-nome">Item fora do catálogo</strong>
+              }
+              <button type="button" class="loja-link" (click)="loja.definirQuantidade(linha.codigo, 0)"
+                [attr.aria-label]="'Remover ' + (linha.produto?.nome ?? 'item indisponível')">Remover</button>
+            </li>
+          }
+        </ul>
+        <a class="loja-voltar" routerLink="/loja">← Continuar comprando</a>
+      </div>
+      <aside class="loja-resumo" aria-label="Resumo do carrinho">
+        <h2>Resumo da compra</h2>
+        <div><span>Subtotal</span><strong>{{ loja.subtotal() / 100 | currency:'BRL' }}</strong></div>
+        <app-loja-frete />
+        <p>Escolha a forma de entrega na finalização.</p>
+        @if (loja.prontoParaComprar()) {
+          <a class="loja-botao loja-botao-bloco" routerLink="/finalizar-compra">Finalizar compra</a>
+        } @else {
+          <p class="loja-erro" role="status">Ajuste os itens indisponíveis antes de avançar.</p>
+        }
+      </aside>
+    </div>
+  }
+</div>

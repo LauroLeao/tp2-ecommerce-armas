@@ -38,7 +38,7 @@
             <mat-error>Informe o nome do produto.</mat-error>
           </mat-form-field>
 
-          <mat-form-field appearance="outline" class="field-wide">
+          <mat-form-field appearance="outline" floatLabel="always" class="field-wide">
             <mat-label>Categoria</mat-label>
             <mat-select formControlName="categoriaId" required>
               @for (categoria of categorias; track categoria.id) {
@@ -53,7 +53,7 @@
 
           <p class="field-wide relation-help">Não encontrou a categoria? <a routerLink="/categorias">Gerencie as categorias do catálogo</a>.</p>
 
-          <mat-form-field appearance="outline">
+          <mat-form-field appearance="outline" floatLabel="always">
             <mat-label>Marca</mat-label>
             <mat-select formControlName="marcaId" required>
               @for (marca of marcas; track marca.id) {
@@ -63,9 +63,9 @@
             <mat-error>Selecione uma marca.</mat-error>
           </mat-form-field>
 
-          <mat-form-field appearance="outline">
+          <mat-form-field appearance="outline" floatLabel="always">
             <mat-label>Modelo</mat-label>
-            <mat-select formControlName="modeloId" [disabled]="!formGroup.get('marcaId')?.value || carregandoVinculos" required>
+            <mat-select formControlName="modeloId" required>
               @for (modelo of modelos; track modelo.id) {
                 <mat-option [value]="modelo.id">{{ modelo.nome }}</mat-option>
               }
@@ -74,9 +74,9 @@
             <mat-error>Selecione um modelo.</mat-error>
           </mat-form-field>
 
-          <mat-form-field appearance="outline" class="field-wide">
+          <mat-form-field appearance="outline" floatLabel="always" class="field-wide">
             <mat-label>Fornecedor</mat-label>
-            <mat-select formControlName="fornecedorId" [disabled]="!formGroup.get('marcaId')?.value || carregandoVinculos">
+            <mat-select formControlName="fornecedorId">
               <mat-option [value]="null">Não informado</mat-option>
               @for (fornecedor of fornecedores; track fornecedor.id) {
                 <mat-option [value]="fornecedor.id">{{ fornecedor.nome }}</mat-option>
@@ -134,6 +134,21 @@
           </mat-form-field>
         </div>
 
+        @if (publicadoElegivel) {
+          <label class="publicacao-form">
+            <input class="controle-publicacao" type="checkbox" role="switch" formControlName="publicadoLoja">
+            <span>Exibir na loja</span>
+          </label>
+        } @else {
+          <div class="publicacao-form publicacao-indisponivel">
+            <input class="controle-publicacao" type="checkbox" role="switch"
+              aria-label="Exibir na loja" aria-describedby="publicacao-motivo" disabled>
+            <div>
+              <span>Exibir na loja</span>
+              <small id="publicacao-motivo">{{ formGroup.get('categoriaId')?.value ? 'Somente no administrativo' : 'Selecione uma categoria' }}</small>
+            </div>
+          </div>
+        }
         <section class="product-image-section" aria-labelledby="imagem-produto">
           <h3 id="imagem-produto">Imagem do produto</h3>
           <p>Opcional. Escolha uma foto JPG ou PNG de até 5 MB.</p>
@@ -166,6 +181,9 @@
                   <mat-icon svgIcon="add"></mat-icon
                   >{{ imagemPreview() ? 'Trocar imagem' : 'Selecionar imagem' }}
                 </button>
+                @if (imagemDownloadUrl; as downloadUrl) {
+                  <a mat-stroked-button class="secondary-button" [href]="downloadUrl">Baixar imagem</a>
+                }
                 @if (imagemPreview()) {
                   <button
                     mat-button

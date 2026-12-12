@@ -47,6 +47,12 @@
   min-height: 0;
   object-fit: contain;
 }
+.publicacao-indisponivel { cursor: default; }
+.publicacao-indisponivel small {
+  display: block;
+  color: var(--text-muted);
+  font-weight: 400;
+}
 .product-image-section {
   margin-top: 25px;
   padding-top: 23px;

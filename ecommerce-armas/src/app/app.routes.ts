@@ -15,8 +15,16 @@ import { meuClienteResolver } from './resolvers/meu-cliente-resolver';
 export const routes: Routes = [
   {
     path: '',
-    pathMatch: 'full',
-    redirectTo: 'painel'
+    loadComponent: () => import('./components/loja/loja-inicio/loja-inicio').then(m => m.LojaInicio),
+    data: { layout: 'loja' },
+    children: [
+      { path: '', pathMatch: 'full', loadComponent: () => import('./components/loja/loja-inicio/loja-catalogo').then(m => m.LojaCatalogo), title: 'Arsenal Store' },
+      { path: 'loja', loadComponent: () => import('./components/loja/loja-inicio/loja-catalogo').then(m => m.LojaCatalogo), title: 'Catálogo | Arsenal Store' },
+      { path: 'loja/produto/:codigo', loadComponent: () => import('./components/loja/loja-inicio/loja-produto').then(m => m.LojaDetalheProduto), title: 'Produto | Arsenal Store' },
+      { path: 'carrinho', loadComponent: () => import('./components/loja/loja-inicio/loja-carrinho').then(m => m.LojaCarrinho), title: 'Carrinho | Arsenal Store' },
+      { path: 'finalizar-compra', loadComponent: () => import('./components/loja/loja-inicio/loja-finalizar').then(m => m.LojaFinalizar), title: 'Finalizar compra | Arsenal Store' },
+      { path: 'meus-pedidos', canActivate: [exigirPerfil('CLIENTE')], loadComponent: () => import('./components/loja/loja-inicio/loja-pedidos').then(m => m.LojaPedidos), title: 'Meus pedidos | Arsenal Store' },
+    ]
   },
   { path: 'login', component: Login, canActivate: [redirecionarPainel], title: 'Entrar' },
   { path: 'cadastro', component: ClienteForm, canActivate: [redirecionarPainel], title: 'Criar conta' },

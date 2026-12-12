@@ -4,6 +4,12 @@ import com.ecommerce.model.Produto;
 import com.ecommerce.model.ProdutoImagem;
 import io.quarkus.narayana.jta.QuarkusTransaction;
 import io.quarkus.test.junit.QuarkusTest;
+import jakarta.inject.Inject;
+import com.ecommerce.service.storage.ArquivoMigracao;
+import com.ecommerce.service.storage.ArquivoStorageService;
+import java.util.concurrent.atomic.AtomicReference;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import io.restassured.http.ContentType;
 import io.restassured.response.Response;
 import java.awt.image.BufferedImage;
@@ -36,6 +42,10 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 @io.quarkus.test.security.TestSecurity(user = "admin@teste.local", roles = "ADMIN")
 class ProdutoImagemResourceTest {
 
+    @Inject InMemoryObjectStorage storage;
+    @Inject ArquivoMigracao migracao;
+    @Inject ArquivoStorageService arquivos;
+
     @Test
     void deveCadastrarPreservarSubstituirRemoverEExcluirImagemSemOrfaos() throws IOException {
         long imagensAntes = contarImagens();
@@ -55,6 +65,11 @@ class ProdutoImagemResourceTest {
         try {
             assertEquals("/produtos/" + produtoId + "/imagem?v=" + primeiraImagemId, primeiraUrl);
             verificarImagem(primeiraUrl, "image/png", png);
+            String primeiraChave = verificarObjeto(primeiraImagemId, png);
+            assertArrayEquals(png, given().when().get("/produtos/{id}/imagem/download", produtoId)
+                    .then().statusCode(200).contentType("image/png")
+                    .header("Content-Disposition", equalTo("attachment; filename=\"produto-" + produtoId + ".png\""))
+                    .extract().asByteArray());
             Response listagem = given().queryParam("nome", "Produto imagem ciclo")
                     .when().get("/produtos")
                     .then().statusCode(200)
@@ -83,6 +98,8 @@ class ProdutoImagemResourceTest {
             assertNotEquals(primeiraUrl, segundaUrl);
             verificarImagem(segundaUrl, "image/jpeg", jpeg);
             verificarImagemRemovida(primeiraImagemId);
+            assertFalse(storage.existe(primeiraChave));
+            String segundaChave = verificarObjeto(imagemId(segundaUrl), jpeg);
             assertEquals(imagensAntes + 1, contarImagens());
 
             edicao.remove("imagemBase64");
@@ -94,6 +111,7 @@ class ProdutoImagemResourceTest {
                     .then().statusCode(404).contentType(ContentType.JSON)
                     .body("mensagem", equalTo("Imagem do produto nao encontrada"));
             verificarImagemRemovida(imagemId(segundaUrl));
+            assertFalse(storage.existe(segundaChave));
             assertEquals(imagensAntes, contarImagens());
 
             edicao.remove("removerImagem");
@@ -101,8 +119,10 @@ class ProdutoImagemResourceTest {
             String terceiraUrl = given().contentType(ContentType.JSON).body(edicao)
                     .when().put("/produtos/{id}", produtoId)
                     .then().statusCode(200).extract().jsonPath().getString("imagemUrl");
+            String terceiraChave = verificarObjeto(imagemId(terceiraUrl), png);
             given().when().delete("/produtos/{id}", produtoId).then().statusCode(204);
             verificarImagemRemovida(imagemId(terceiraUrl));
+            assertFalse(storage.existe(terceiraChave));
             assertEquals(imagensAntes, contarImagens());
             given().when().get("/produtos/{id}/imagem", produtoId)
                     .then().statusCode(404).contentType(ContentType.JSON);
@@ -164,6 +184,49 @@ class ProdutoImagemResourceTest {
         } finally {
             given().when().delete("/produtos/{id}", produtoId).then().statusCode(204);
         }
+    }
+
+    @Test
+    void deveMigrarImagemLegadaSemPerderConteudo() throws IOException {
+        byte[] png = imagem("png");
+        Long id = QuarkusTransaction.requiringNew().call(() -> {
+            ProdutoImagem imagem = new ProdutoImagem();
+            imagem.tipo = "image/png";
+            imagem.conteudo = png;
+            imagem.persist();
+            return imagem.id;
+        });
+        try {
+            migracao.migrar();
+            String chave = verificarObjeto(id, png);
+            migracao.migrar();
+            assertEquals(chave, verificarObjeto(id, png));
+            storage.excluir(chave);
+        } finally {
+            QuarkusTransaction.requiringNew().run(() -> ProdutoImagem.deleteById(id));
+        }
+    }
+
+    @Test
+    void deveLimparUploadQuandoTransacaoFalhar() {
+        AtomicReference<String> chave = new AtomicReference<>();
+        assertThrows(IllegalStateException.class, () -> QuarkusTransaction.requiringNew().run(() -> {
+            chave.set(arquivos.salvar("teste", new byte[]{1, 2, 3}, "image/png"));
+            assertTrue(storage.existe(chave.get()));
+            throw new IllegalStateException("rollback de teste");
+        }));
+        assertFalse(storage.existe(chave.get()));
+    }
+
+    private String verificarObjeto(long id, byte[] esperado) {
+        String chave = QuarkusTransaction.requiringNew().call(() -> {
+            ProdutoImagem imagem = ProdutoImagem.findById(id);
+            assertEquals(0, imagem.conteudo.length);
+            return imagem.objectKey;
+        });
+        assertTrue(chave != null && chave.startsWith("produtos/"));
+        assertArrayEquals(esperado, storage.buscar(chave));
+        return chave;
     }
 
     private void rejeitarEdicao(long produtoId, Map<String, Object> dados) {

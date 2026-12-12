@@ -2,7 +2,6 @@ package com.ecommerce.resource;
 
 import com.ecommerce.dto.ClienteRequestDTO;
 import com.ecommerce.dto.ClienteResponseDTO;
-import com.ecommerce.dto.ProdutoImagemDTO;
 import com.ecommerce.service.ClienteService;
 import jakarta.validation.Valid;
 import jakarta.ws.rs.*;
@@ -44,11 +43,14 @@ public class ClienteResource {
     @Path("/{id}/foto")
     @Produces({"image/png", "image/jpeg"})
     public Response buscarFoto(@PathParam("id") Long id) {
-        ProdutoImagemDTO foto = service.buscarFoto(id);
-        return Response.ok(foto.conteudo(), foto.tipo())
-                .header("X-Content-Type-Options", "nosniff")
-                .header("Cache-Control", "no-cache")
-                .build();
+        return ArquivoResponse.imagem(service.buscarFoto(id), null);
+    }
+
+    @GET
+    @Path("/{id}/foto/download")
+    @Produces({"image/png", "image/jpeg"})
+    public Response baixarFoto(@PathParam("id") Long id) {
+        return ArquivoResponse.imagem(service.buscarFoto(id), "cliente-" + id);
     }
 
     @POST

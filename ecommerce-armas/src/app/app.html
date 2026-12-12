@@ -1,5 +1,7 @@
 <a class="skip-link" href="#conteudo">Ir para o conteúdo</a>
-@if (auth.usuario(); as usuario) {
+@if (lojaAtiva()) {
+  <router-outlet />
+} @else if (auth.usuario(); as usuario) {
 <div class="admin-layout" [class.menu-open]="menuAberto()">
   @if (menuAberto()) {
     <button
@@ -71,6 +73,9 @@
           <a routerLink="/perfil" routerLinkActive="active-link" ariaCurrentWhenActive="page" (click)="fecharMenu()">
             <mat-icon svgIcon="person_outline"></mat-icon><span>Meu perfil</span><mat-icon class="nav-chevron" svgIcon="chevron_right"></mat-icon>
           </a>
+          <a routerLink="/meus-pedidos" (click)="fecharMenu()">
+            <mat-icon svgIcon="inventory"></mat-icon><span>Meus pedidos</span><mat-icon class="nav-chevron" svgIcon="chevron_right"></mat-icon>
+          </a>
         </nav>
         <p class="sidebar-account">{{ usuario.nome }}<small>{{ usuario.email }}</small></p>
       }
@@ -104,6 +109,7 @@
       </div>
       <nav class="topbar-nav" aria-label="Navegação rápida">
         <a routerLink="/painel" routerLinkActive="active" ariaCurrentWhenActive="page">Painel</a>
+        <a routerLink="/" [routerLinkActiveOptions]="{ exact: true }" routerLinkActive="active">Loja</a>
         @if (usuario.perfil === 'ADMIN') {
           <a routerLink="/produtos" routerLinkActive="active" ariaCurrentWhenActive="page">Produtos</a>
           <a routerLink="/pedidos" routerLinkActive="active" ariaCurrentWhenActive="page">Pedidos</a>
@@ -135,7 +141,7 @@
 } @else {
   <div class="public-layout">
     <header class="public-topbar">
-      <a class="public-brand" routerLink="/login"><img src="arsenal-mark.svg" width="34" height="40" alt="" />Arsenal <strong>Store</strong></a>
+      <a class="public-brand" routerLink="/"><img src="arsenal-mark.svg" width="34" height="40" alt="" />Arsenal <strong>Store</strong></a>
       <button class="theme-toggle" type="button" (click)="alternarTema()"
         [attr.aria-label]="tema() === 'escuro' ? 'Ativar modo claro' : 'Ativar modo escuro'">
         <mat-icon [svgIcon]="tema() === 'escuro' ? 'light_mode' : 'dark_mode'"></mat-icon>

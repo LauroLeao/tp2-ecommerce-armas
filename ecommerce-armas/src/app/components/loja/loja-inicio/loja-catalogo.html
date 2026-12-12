@@ -1,0 +1,83 @@
+@if (inicio) {
+  <section class="loja-banner" aria-labelledby="loja-banner-titulo">
+    <div class="loja-largura loja-banner-inner">
+      <div>
+        <p class="loja-subtitulo">Arsenal Store</p>
+        <h1 id="loja-banner-titulo">Airsoft, simulacros e proteção</h1>
+        <a class="loja-botao loja-botao-claro" routerLink="/" queryParamsHandling="preserve" fragment="produtos">Explorar produtos <span aria-hidden="true">→</span></a>
+      </div>
+      <img src="/loja/protecao-auditiva.webp" alt="" fetchpriority="high">
+    </div>
+  </section>
+}
+<section class="loja-largura loja-espaco" id="produtos" aria-labelledby="catalogo-titulo">
+  <nav class="loja-migalhas" aria-label="Localização"><a routerLink="/">Início</a><span aria-hidden="true">/</span><span>Catálogo</span></nav>
+  <div class="loja-titulo">
+    <h2 id="catalogo-titulo">{{ categoria() || (consulta() ? 'Resultados da busca' : 'Todos os produtos') }}</h2>
+    @if (consulta()) { <p>Busca por “{{ consulta() }}”</p> }
+  </div>
+  @if (loja.carregando()) {
+    <p class="loja-mensagem" role="status">Carregando catálogo…</p>
+  } @else if (loja.erro()) {
+    <div class="loja-mensagem" role="alert">{{ loja.erro() }}
+      <button type="button" class="loja-secundario" (click)="recarregar()">Tentar novamente</button>
+    </div>
+  } @else {
+    <div class="loja-catalogo-grid">
+      <aside aria-label="Filtros do catálogo">
+        <details class="loja-filtros" [open]="filtrosAbertos()">
+          <summary>Filtrar por categoria</summary>
+          <nav aria-label="Selecionar categoria">
+            <a [routerLink]="rotaCatalogo" [queryParams]="{ q: consulta() || null, ordem: ordem() || null }" [class.escolhido]="!categoria()">Todos</a>
+            @if (carregandoCategorias()) {
+              <span role="status">Carregando categorias…</span>
+            } @else if (erroCategorias()) {
+              <div role="alert">Não foi possível carregar as categorias.
+                <button type="button" class="loja-secundario" (click)="carregarCategorias()">Tentar novamente</button>
+              </div>
+            }
+            @for (cat of categorias(); track cat) {
+              <a [routerLink]="rotaCatalogo" [queryParams]="{ q: consulta() || null, categoria: cat, ordem: ordem() || null }"
+                [class.escolhido]="categoria() === cat">{{ cat }}</a>
+            }
+          </nav>
+        </details>
+      </aside>
+      <div>
+        <div class="loja-ordenacao">
+          <span aria-live="polite">{{ resultados().length }} {{ resultados().length === 1 ? 'produto' : 'produtos' }}</span>
+          <nav aria-label="Ordenar produtos">
+            <a [routerLink]="rotaCatalogo" queryParamsHandling="merge" [queryParams]="{ ordem: 'menor' }" [class.escolhido]="ordem() === 'menor'">Menor preço</a>
+            <a [routerLink]="rotaCatalogo" queryParamsHandling="merge" [queryParams]="{ ordem: 'maior' }" [class.escolhido]="ordem() === 'maior'">Maior preço</a>
+          </nav>
+        </div>
+        @if (buscaCarregando()) {
+          <p class="loja-mensagem" role="status">Filtrando produtos…</p>
+        } @else if (erroBusca()) {
+          <div class="loja-mensagem" role="alert">{{ erroBusca() }}
+            <button type="button" class="loja-secundario" (click)="recarregar()">Tentar novamente</button>
+          </div>
+        } @else {
+          <div class="loja-produtos">
+            @for (item of resultados(); track item.codigo) {
+              <article class="loja-produto">
+                <a class="loja-produto-foto" [routerLink]="['/loja/produto', item.codigo]"><img [src]="loja.foto(item)" [alt]="item.nome" loading="lazy"></a>
+                <div class="loja-produto-info">
+                  <span class="loja-categoria">{{ item.categoria }}</span>
+                  <h3><a [routerLink]="['/loja/produto', item.codigo]">{{ item.nome }}</a></h3>
+                  <strong class="loja-preco">{{ item.preco | currency:'BRL' }}</strong>
+                  <a class="loja-botao" [routerLink]="['/loja/produto', item.codigo]">{{ item.estoque ? 'Ver produto' : 'Ver produto indisponível' }}</a>
+                </div>
+              </article>
+            } @empty {
+              <p class="loja-mensagem" role="status">
+                {{ categoria() && !consulta() ? 'Nenhum produto publicado nesta categoria.' : 'Nenhum produto encontrado.' }}
+                <a [routerLink]="rotaCatalogo">Limpar filtros</a>
+              </p>
+            }
+          </div>
+        }
+      </div>
+    </div>
+  }
+</section>

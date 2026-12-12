@@ -1,3 +1,4 @@
+import { API_BASE_URL } from '../config/api-base';
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
@@ -7,7 +8,7 @@ import { Cliente, ClienteRequest } from '../models/cliente.model';
   providedIn: 'root'
 })
 export class ClienteService {
-  private readonly apiUrl = 'http://localhost:8080/clientes';
+  private readonly apiUrl = `${API_BASE_URL}/clientes`;
 
   constructor(private http: HttpClient) {}
 
@@ -24,7 +25,7 @@ export class ClienteService {
   }
 
   obterUrlFoto(caminho?: string | null): string | null {
-    return caminho ? new URL(caminho, this.apiUrl).href : null;
+    return caminho ? caminho.startsWith('/') ? API_BASE_URL + caminho : caminho : null;
   }
 
   cadastrar(cliente: ClienteRequest): Observable<Cliente> {

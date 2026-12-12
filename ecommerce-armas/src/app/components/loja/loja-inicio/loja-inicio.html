@@ -1,0 +1,62 @@
+<div class="loja-site">
+  <a class="loja-pular" href="#loja-conteudo">Ir para o conteúdo</a>
+  <header class="loja-topo">
+    <div class="loja-largura loja-cabecalho">
+      <a class="loja-marca" routerLink="/" aria-label="Arsenal Store, início">
+        <img src="/arsenal-mark.svg" width="34" height="41" alt="">
+        <span>ARSENAL<strong>STORE</strong></span>
+      </a>
+      <form class="loja-busca" (ngSubmit)="pesquisar()" role="search">
+        <label class="loja-sr" for="loja-busca">Buscar produtos</label>
+        <input id="loja-busca" type="search" name="q" maxlength="80" placeholder="Busque um produto" [ngModel]="busca()" (ngModelChange)="busca.set($event)">
+        <button type="submit">Buscar</button>
+      </form>
+      <nav class="loja-controles" aria-label="Conta e carrinho">
+        <button class="loja-icone" type="button" (click)="temas.alternar()"
+          [attr.aria-label]="temas.tema() === 'escuro' ? 'Ativar modo claro' : 'Ativar modo escuro'"
+          [title]="temas.tema() === 'escuro' ? 'Modo claro' : 'Modo escuro'">
+          @if (temas.tema() === 'escuro') {
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg>
+          } @else {
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 15A9 9 0 0 1 9 4a9 9 0 1 0 11 11Z"/></svg>
+          }
+        </button>
+        <a [routerLink]="auth.usuario() ? '/painel' : '/login'">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M5 21v-2a7 7 0 0 1 14 0v2"/></svg>
+          <span>{{ auth.usuario()?.perfil === 'ADMIN' ? 'Painel' : auth.usuario() ? 'Minha conta' : 'Entrar' }}</span>
+        </a>
+        <a routerLink="/carrinho" [attr.aria-label]="'Carrinho com ' + loja.totalItens() + (loja.totalItens() === 1 ? ' item' : ' itens')">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16l-1 14H5L4 7Zm5 1V6a3 3 0 0 1 6 0v2"/></svg>
+          <span class="loja-cart-texto">Carrinho</span><b>{{ loja.totalItens() }}</b>
+        </a>
+      </nav>
+    </div>
+    <nav class="loja-departamentos" aria-label="Departamentos">
+      <div class="loja-largura">
+        <a [routerLink]="rotaCatalogo()">Todos os produtos</a>
+        <a [routerLink]="rotaCatalogo()" [queryParams]="{ categoria: 'Airsoft' }">Airsoft</a>
+        <a [routerLink]="rotaCatalogo()" [queryParams]="{ categoria: 'Simulacros cenográficos' }">Simulacros</a>
+        <a [routerLink]="rotaCatalogo()" [queryParams]="{ categoria: 'Iluminação' }">Iluminação</a>
+        <a [routerLink]="rotaCatalogo()" [queryParams]="{ categoria: 'Proteção ocular' }">Proteção ocular</a>
+        <a [routerLink]="rotaCatalogo()" [queryParams]="{ categoria: 'Proteção auditiva' }">Proteção auditiva</a>
+        @if (auth.usuario()?.perfil === 'CLIENTE') { <a routerLink="/meus-pedidos">Meus pedidos</a> }
+      </div>
+    </nav>
+  </header>
+  <main id="loja-conteudo" class="loja-corpo" tabindex="-1">
+    <router-outlet />
+  </main>
+  <footer class="loja-rodape">
+    <div class="loja-largura">
+      <a class="loja-marca" routerLink="/"><img src="/arsenal-mark.svg" width="27" height="33" alt=""><span>ARSENAL<strong>STORE</strong></span></a>
+      <span>Projeto acadêmico TP2 · Compras simuladas</span>
+      <nav aria-label="Links do rodapé">
+        <a routerLink="/loja">Catálogo</a>
+        <a routerLink="/carrinho">Carrinho</a>
+        <a href="/loja/creditos-imagens.html">Créditos das fotos</a>
+        <a [routerLink]="auth.usuario() ? '/painel' : '/cadastro'">{{ auth.usuario() ? 'Minha conta' : 'Criar conta' }}</a>
+      </nav>
+    </div>
+  </footer>
+  <span class="loja-sr" role="status">{{ loja.aviso() }}</span>
+</div>

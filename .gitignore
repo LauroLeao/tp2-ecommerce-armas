@@ -12,3 +12,10 @@
 **/coverage/
 **/.github/modernize/
 *.dump
+**/backups/
+**/.secrets/
+*.sql.gz
+*.pem
+*.key
+*.p12
+*.jks

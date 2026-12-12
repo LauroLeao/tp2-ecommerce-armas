@@ -1,3 +1,4 @@
+import { API_BASE_URL } from '../../../config/api-base';
 import { ChangeDetectorRef, Component, OnDestroy, OnInit, inject, signal } from '@angular/core';
 import { HttpErrorResponse } from '@angular/common/http';
 import { FormBuilder, FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
@@ -77,6 +78,14 @@ export class ClienteForm implements OnInit, OnDestroy {
     return Boolean(this.formGroup?.get('id')?.value);
   }
 
+  get fotoDownloadUrl(): string | null {
+    const preview = this.fotoPreview();
+    if (!this.editando || !preview || this.fotoBase64 || this.removerFoto) {
+      return null;
+    }
+    return preview.split('?')[0] + '/download';
+  }
+
   get iniciais(): string {
     const nome = String(this.formGroup?.get('nome')?.value ?? '');
     const partes = nome.trim().split(/\s+/).filter(Boolean);
@@ -107,7 +116,7 @@ export class ClienteForm implements OnInit, OnDestroy {
     const cliente: Cliente = this.activatedRoute.snapshot.data['cliente'];
     this.enderecoAntigo = cliente?.municipioCodigoIbge ? '' : (cliente?.endereco ?? '');
     this.fotoPreview.set(this.modoPerfil && cliente?.fotoUrl
-      ? `http://localhost:8080/auth/me/foto${cliente.fotoUrl.includes('?') ? '?' + cliente.fotoUrl.split('?')[1] : ''}`
+      ? `${API_BASE_URL}/auth/me/foto${cliente.fotoUrl.includes('?') ? '?' + cliente.fotoUrl.split('?')[1] : ''}`
       : this.clienteService.obterUrlFoto(cliente?.fotoUrl));
     this.nomeFoto.set(cliente?.fotoUrl ? 'Foto atual do cliente' : 'Nenhuma foto selecionada');
 
@@ -399,9 +408,16 @@ export class ClienteForm implements OnInit, OnDestroy {
     request.subscribe({
       next: () => {
         if (this.modoPublico) {
+          const retorno = this.activatedRoute.snapshot.queryParamMap.get('retorno');
+          const irParaLogin = () => this.router.navigate(['/login'], {
+            queryParams: retorno === 'finalizar-compra' ? { retorno } : {},
+          });
           this.auth.entrar(cliente.email, senha ?? '').subscribe({
-            next: (usuario) => this.router.navigate([usuario ? '/painel' : '/login']),
-            error: () => this.router.navigate(['/login']),
+            next: usuario => {
+              if (!usuario) { void irParaLogin(); return; }
+              void this.router.navigate([retorno === 'finalizar-compra' ? '/finalizar-compra' : '/painel']);
+            },
+            error: irParaLogin,
           });
         } else this.router.navigate([this.modoPerfil ? '/painel' : '/clientes']);
       },

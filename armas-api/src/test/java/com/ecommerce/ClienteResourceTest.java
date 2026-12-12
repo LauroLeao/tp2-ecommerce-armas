@@ -1,6 +1,12 @@
 package com.ecommerce;
 
 import io.quarkus.test.junit.QuarkusTest;
+import jakarta.inject.Inject;
+import com.ecommerce.model.Cliente;
+import io.quarkus.narayana.jta.QuarkusTransaction;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import io.restassured.http.ContentType;
 import org.junit.jupiter.api.Test;
 import java.awt.image.BufferedImage;
@@ -21,6 +27,8 @@ import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 @io.quarkus.test.security.TestSecurity(user = "admin@teste.local", roles = "ADMIN")
 class ClienteResourceTest {
 
+    @Inject InMemoryObjectStorage storage;
+
     @Test
     void deveSalvarPreservarETirarFotoOpcional() throws IOException {
         byte[] png = imagemPng();
@@ -35,6 +43,17 @@ class ClienteResourceTest {
                 .then().statusCode(200).contentType("image/png")
                 .header("X-Content-Type-Options", "nosniff")
                 .extract().asByteArray());
+        String chave = QuarkusTransaction.requiringNew().call(() -> {
+            Cliente cliente = Cliente.findById(id);
+            assertEquals(0, cliente.foto.conteudo.length);
+            return cliente.foto.objectKey;
+        });
+        assertTrue(chave.startsWith("clientes/"));
+        assertArrayEquals(png, storage.buscar(chave));
+        assertArrayEquals(png, given().when().get("/clientes/{id}/foto/download", id)
+                .then().statusCode(200).contentType("image/png")
+                .header("Content-Disposition", equalTo("attachment; filename=\"cliente-" + id + ".png\""))
+                .extract().asByteArray());
 
         given().contentType(ContentType.JSON).body(dados)
                 .when().put("/clientes/{id}", id).then().statusCode(200)
@@ -44,6 +63,7 @@ class ClienteResourceTest {
                 .when().put("/clientes/{id}", id).then().statusCode(200)
                 .body("fotoUrl", nullValue());
         given().when().get("/clientes/{id}/foto", id).then().statusCode(404);
+        assertFalse(storage.existe(chave));
         given().when().delete("/clientes/{id}", id).then().statusCode(204);
     }
 

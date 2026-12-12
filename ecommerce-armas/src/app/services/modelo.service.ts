@@ -1,3 +1,4 @@
+import { API_BASE_URL } from '../config/api-base';
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
@@ -5,7 +6,7 @@ import { Modelo, ModeloRequest } from '../models/modelo.model';
 
 @Injectable({ providedIn: 'root' })
 export class ModeloService {
-  private readonly apiUrl = 'http://localhost:8080/modelos';
+  private readonly apiUrl = `${API_BASE_URL}/modelos`;
   constructor(private http: HttpClient) {}
 
   listar(marcaId?: number): Observable<Modelo[]> {

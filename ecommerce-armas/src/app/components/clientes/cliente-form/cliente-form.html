@@ -144,6 +144,9 @@
                 <button mat-stroked-button type="button" (click)="arquivoFoto.click()" [disabled]="salvando || excluindo || carregandoFoto()">
                   <mat-icon svgIcon="add"></mat-icon>{{ fotoPreview() ? 'Trocar foto' : 'Selecionar foto' }}
                 </button>
+                @if (fotoDownloadUrl; as downloadUrl) {
+                  <a mat-stroked-button class="secondary-button" [href]="downloadUrl">Baixar foto</a>
+                }
                 @if (fotoPreview()) {
                   <button mat-button type="button" class="danger-button" (click)="retirarFoto()" [disabled]="salvando || excluindo || carregandoFoto()">
                     <mat-icon svgIcon="delete_outline"></mat-icon>Remover foto
@@ -311,15 +314,17 @@
       <div class="panel-heading"><h2 class="section-title">Resumo do cliente</h2></div>
       <div class="panel-body">
         <div class="preview-identity">
-          <span class="person-avatar preview-avatar" aria-hidden="true">
-            @if (fotoPreview()) {
-              <img [src]="fotoPreview()" alt="" />
-            } @else if (formGroup.get('nome')?.value?.trim()) {
-              {{ iniciais }}
-            } @else {
-              <mat-icon svgIcon="person_outline"></mat-icon>
-            }
-          </span>
+          @if (!modoPublico) {
+            <span class="person-avatar preview-avatar" aria-hidden="true">
+              @if (fotoPreview()) {
+                <img [src]="fotoPreview()" alt="" />
+              } @else if (formGroup.get('nome')?.value?.trim()) {
+                {{ iniciais }}
+              } @else {
+                <mat-icon svgIcon="person_outline"></mat-icon>
+              }
+            </span>
+          }
           <h3>{{ formGroup.get('nome')?.value || 'Nome do cliente' }}</h3>
           <span class="record-meta">{{
             editando ? 'Cliente #' + formGroup.get('id')?.value : 'Novo cadastro'

@@ -1,0 +1,14 @@
+# syntax=docker/dockerfile:1
+FROM maven:3.9-eclipse-temurin-21 AS build
+WORKDIR /src
+COPY armas-api/pom.xml .
+COPY armas-api/src ./src
+RUN --mount=type=cache,target=/root/.m2 mvn -B -ntp package -DskipTests
+
+FROM eclipse-temurin:21-jre-alpine
+RUN apk add --no-cache curl && addgroup -S arsenal && adduser -S -G arsenal arsenal
+WORKDIR /app
+COPY --from=build --chown=arsenal:arsenal /src/target/quarkus-app/ ./
+USER arsenal
+EXPOSE 8080
+ENTRYPOINT ["java", "-jar", "/app/quarkus-run.jar"]

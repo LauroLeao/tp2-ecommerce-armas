@@ -11,6 +11,7 @@ import jakarta.persistence.CascadeType;
 import jakarta.persistence.FetchType;
 import jakarta.persistence.OneToOne;
 import io.quarkus.hibernate.orm.panache.PanacheEntityBase;
+import java.time.Instant;
 
 @Entity
 public class Produto extends PanacheEntityBase {
@@ -48,4 +49,13 @@ public class Produto extends PanacheEntityBase {
     @OneToOne(fetch = FetchType.LAZY, cascade = CascadeType.ALL, orphanRemoval = true)
     @JoinColumn(name = "imagem_id", unique = true)
     public ProdutoImagem imagem;
+
+    @Column(name = "codigo_loja", length = 40, unique = true)
+    public String codigoLoja;
+
+    @Column(name = "publicado_loja")
+    public Boolean publicadoLoja;
+
+    @Column(name = "excluido_em")
+    public Instant excluidoEm;
 }

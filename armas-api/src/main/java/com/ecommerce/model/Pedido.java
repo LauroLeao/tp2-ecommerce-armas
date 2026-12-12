@@ -14,12 +14,17 @@ import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.OneToMany;
 import jakarta.persistence.OrderBy;
+import jakarta.persistence.Table;
+import jakarta.persistence.UniqueConstraint;
+import java.util.UUID;
 import java.math.BigDecimal;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
 
 @Entity
+@Table(uniqueConstraints = @UniqueConstraint(name = "uk_pedido_checkout_cliente",
+        columnNames = {"cliente_id", "checkout_referencia"}))
 public class Pedido extends PanacheEntityBase {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -38,6 +43,18 @@ public class Pedido extends PanacheEntityBase {
 
     @Column(nullable = false, precision = 12, scale = 2)
     public BigDecimal total = BigDecimal.ZERO;
+
+    @Column(name = "checkout_referencia")
+    public UUID checkoutReferencia;
+
+    @Column(name = "endereco_entrega", length = 560)
+    public String enderecoEntrega;
+
+    @Column(name = "entrega_loja", length = 16)
+    public String entregaLoja;
+
+    @Column(precision = 12, scale = 2)
+    public BigDecimal frete;
 
     @OneToMany(mappedBy = "pedido", cascade = CascadeType.ALL, orphanRemoval = true)
     @OrderBy("id")

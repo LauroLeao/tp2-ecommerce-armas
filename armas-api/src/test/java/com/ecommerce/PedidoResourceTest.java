@@ -49,16 +49,21 @@ class PedidoResourceTest {
         given().when().get("/produtos/{id}", produtoId).then().body("estoque", equalTo(3));
         given().when().delete("/clientes/{id}", clienteId).then().statusCode(409);
         given().when().delete("/produtos/{id}", produtoId).then().statusCode(409);
+        given().contentType(ContentType.JSON).body("""
+                {"clienteId":%d,"itens":[{"produtoId":%d,"quantidade":4}]}
+                """.formatted(clienteId, produtoId))
+                .when().post("/pedidos").then().statusCode(409);
+
+        long outroPedidoId = given().contentType(ContentType.JSON).body("""
+                {"clienteId":%d,"itens":[{"produtoId":%d,"quantidade":2}]}
+                """.formatted(clienteId, produtoId))
+                .when().post("/pedidos").then().statusCode(201).extract().jsonPath().getLong("id");
 
         given().contentType(ContentType.JSON).body("{\"status\":\"CONFIRMADO\"}")
                 .when().put("/pedidos/{id}/status", pedidoId).then().statusCode(200)
                 .body("status", equalTo("CONFIRMADO"));
         given().when().get("/produtos/{id}", produtoId).then().body("estoque", equalTo(1));
 
-        long outroPedidoId = given().contentType(ContentType.JSON).body("""
-                {"clienteId":%d,"itens":[{"produtoId":%d,"quantidade":2}]}
-                """.formatted(clienteId, produtoId))
-                .when().post("/pedidos").then().statusCode(201).extract().jsonPath().getLong("id");
         given().contentType(ContentType.JSON).body("{\"status\":\"CONFIRMADO\"}")
                 .when().put("/pedidos/{id}/status", outroPedidoId).then().statusCode(409);
         given().when().get("/produtos/{id}", produtoId).then().body("estoque", equalTo(1));
@@ -69,6 +74,23 @@ class PedidoResourceTest {
         given().when().get("/produtos/{id}", produtoId).then().body("estoque", equalTo(3));
         given().contentType(ContentType.JSON).body("{\"status\":\"CONFIRMADO\"}")
                 .when().put("/pedidos/{id}/status", pedidoId).then().statusCode(409);
+
+        given().when().delete("/produtos/{id}", produtoId).then().statusCode(409);
+        given().contentType(ContentType.JSON).body("{\"status\":\"CONFIRMADO\"}")
+                .when().put("/pedidos/{id}/status", outroPedidoId).then().statusCode(200);
+        given().when().delete("/produtos/{id}", produtoId).then().statusCode(204);
+        given().when().get("/produtos/{id}", produtoId).then().statusCode(404);
+        given().queryParam("nome", "Produto Pedido").when().get("/produtos").then().statusCode(200)
+                .body("totalItems", equalTo(0));
+        given().when().get("/pedidos/{id}", pedidoId).then().statusCode(200)
+                .body("status", equalTo("CANCELADO")).body("itens[0].produtoId", equalTo((int) produtoId))
+                .body("itens[0].nomeProduto", equalTo("Produto Pedido")).body("itens[0].quantidade", equalTo(2));
+        given().when().get("/pedidos/{id}", outroPedidoId).then().statusCode(200)
+                .body("status", equalTo("CONFIRMADO")).body("total", equalTo(99.8f));
+        given().contentType(ContentType.JSON).body("{\"status\":\"CANCELADO\"}")
+                .when().put("/pedidos/{id}/status", outroPedidoId).then().statusCode(200)
+                .body("status", equalTo("CANCELADO"));
+        given().when().get("/produtos/{id}", produtoId).then().statusCode(404);
     }
 
     @Test

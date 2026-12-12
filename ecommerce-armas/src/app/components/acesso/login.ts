@@ -1,7 +1,7 @@
 import { ChangeDetectorRef, Component, inject } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { HttpErrorResponse } from '@angular/common/http';
-import { Router, RouterLink } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { MatButtonModule } from '@angular/material/button';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
@@ -18,6 +18,7 @@ export class Login {
   private readonly fb = inject(FormBuilder);
   private readonly auth = inject(AuthService);
   private readonly router = inject(Router);
+  readonly retornarCompra = inject(ActivatedRoute).snapshot.queryParamMap.get('retorno') === 'finalizar-compra';
   private readonly cd = inject(ChangeDetectorRef);
   readonly form = this.fb.nonNullable.group({
     email: ['', [Validators.required, Validators.email]],
@@ -36,7 +37,7 @@ export class Login {
     this.auth.entrar(email, senha).subscribe({
       next: (usuario) => {
         this.carregando = false;
-        if (usuario) this.router.navigate(['/painel']);
+        if (usuario) this.router.navigate([this.retornarCompra && usuario.perfil === 'CLIENTE' ? '/finalizar-compra' : '/painel']);
         else this.erro = 'Não foi possível abrir a sessão. Tente novamente.';
         this.cd.markForCheck();
       },

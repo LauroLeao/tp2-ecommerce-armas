@@ -1,0 +1,34 @@
+<div class="loja-largura loja-espaco">
+  <nav class="loja-migalhas" aria-label="Localização"><a routerLink="/">Início</a><span aria-hidden="true">/</span><span>Meus pedidos</span></nav>
+  <div class="loja-titulo"><h1>Meus pedidos</h1></div>
+  @if (carregando()) { <p class="loja-mensagem" role="status">Carregando pedidos…</p> }
+  @else if (erro()) {
+    <div class="loja-mensagem" role="alert">{{ erro() }} <button class="loja-secundario" type="button" (click)="carregar()">Tentar novamente</button></div>
+  } @else {
+    @for (pedido of pedidos(); track pedido.id) {
+      @if (criado === pedido.id && pedido.entregaLoja) {
+        <p class="loja-confirmacao" role="status">Pedido simulado #{{ pedido.id }} recebido.</p>
+      }
+      <details class="loja-pedido" [open]="criado === pedido.id">
+        <summary>
+          <span><strong>Pedido #{{ pedido.id }}</strong><small>{{ pedido.criadoEm | date:'dd/MM/yyyy • HH:mm' }}</small></span>
+          <span class="loja-status" [attr.data-status]="pedido.status">{{ status[pedido.status] }}</span>
+          <strong>{{ pedido.total | currency:'BRL' }}</strong>
+        </summary>
+        <div class="loja-pedido-info">
+          <ul>
+            @for (item of pedido.itens; track item.produtoId) {
+              <li><span>{{ item.quantidade }} × {{ item.nomeProduto }}</span><strong>{{ item.subtotal | currency:'BRL' }}</strong></li>
+            }
+          </ul>
+          @if (pedido.entregaLoja) {
+            <p><strong>{{ pedido.entregaLoja === 'RETIRADA' ? 'Retirada simulada' : 'Entrega padrão' }}</strong> · {{ (pedido.frete ?? 0) | currency:'BRL' }}</p>
+            @if (pedido.enderecoEntrega) { <p>{{ pedido.enderecoEntrega }}</p> }
+          }
+        </div>
+      </details>
+    } @empty {
+      <div class="loja-mensagem"><h2>Você ainda não tem pedidos</h2><a class="loja-botao" routerLink="/loja">Ver catálogo</a></div>
+    }
+  }
+</div>

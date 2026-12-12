@@ -10,34 +10,41 @@ import com.ecommerce.model.Produto;
 import com.ecommerce.model.ProdutoImagem;
 import com.ecommerce.model.Modelo;
 import com.ecommerce.model.Fornecedor;
-import com.ecommerce.model.ItemPedido;
 import com.ecommerce.exception.CadastroException;
 import com.ecommerce.repository.CategoriaRepository;
+import com.ecommerce.repository.PedidoRepository;
 import com.ecommerce.repository.ProdutoRepository;
 import com.ecommerce.repository.ModeloRepository;
 import com.ecommerce.repository.FornecedorRepository;
+import com.ecommerce.service.CatalogoLoja;
 import com.ecommerce.service.ProdutoService;
 import com.ecommerce.service.ProdutoImagemValidator;
+import com.ecommerce.service.storage.ArquivoStorageService;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.transaction.Transactional;
+import java.time.Instant;
 
 @ApplicationScoped
 public class ProdutoServiceImpl implements ProdutoService {
 
     private final ProdutoRepository repository;
+    private final PedidoRepository pedidos;
     private final CategoriaRepository categoriaRepository;
     private final ModeloRepository modeloRepository;
     private final FornecedorRepository fornecedorRepository;
     private final ProdutoImagemValidator imagemValidator;
+    private final ArquivoStorageService arquivos;
 
     public ProdutoServiceImpl(ProdutoRepository repository, CategoriaRepository categoriaRepository,
             ModeloRepository modeloRepository, FornecedorRepository fornecedorRepository,
-            ProdutoImagemValidator imagemValidator) {
+            ProdutoImagemValidator imagemValidator, ArquivoStorageService arquivos, PedidoRepository pedidos) {
         this.repository = repository;
+        this.pedidos = pedidos;
         this.categoriaRepository = categoriaRepository;
         this.modeloRepository = modeloRepository;
         this.fornecedorRepository = fornecedorRepository;
         this.imagemValidator = imagemValidator;
+        this.arquivos = arquivos;
     }
 
     @Override
@@ -62,7 +69,7 @@ public class ProdutoServiceImpl implements ProdutoService {
         if (imagem == null) {
             throw new ResourceNotFoundException("Imagem do produto nao encontrada");
         }
-        return new ProdutoImagemDTO(imagem.conteudo, imagem.tipo);
+        return new ProdutoImagemDTO(arquivos.recuperar(imagem.objectKey, imagem.conteudo), imagem.tipo);
     }
 
     @Override
@@ -78,7 +85,7 @@ public class ProdutoServiceImpl implements ProdutoService {
     @Override
     @Transactional
     public ProdutoResponseDTO editar(Long id, ProdutoRequestDTO dados) {
-        Produto produto = encontrarProduto(id);
+        Produto produto = bloquearProduto(id);
         preencher(produto, dados);
         repository.flush();
         return ProdutoResponseDTO.from(produto);
@@ -86,16 +93,36 @@ public class ProdutoServiceImpl implements ProdutoService {
 
     @Override
     @Transactional
+    public ProdutoResponseDTO alterarPublicacaoLoja(Long id, boolean publicado) {
+        Produto produto = bloquearProduto(id);
+        CatalogoLoja.definirPublicacao(produto, publicado);
+        return ProdutoResponseDTO.from(produto);
+    }
+
+    @Override
+    @Transactional
     public void excluir(Long id) {
-        Produto produto = encontrarProduto(id);
-        if (ItemPedido.count("produto.id", id) > 0) {
-            throw new CadastroException("O produto aparece em pedidos. Preserve o historico de compras.", 409);
+        Produto produto = bloquearProduto(id);
+        if (pedidos.temProdutoEmPedidoPendente(id)) {
+            throw new CadastroException("O produto está em um pedido pendente. Confirme ou cancele o pedido antes de excluir.", 409);
         }
-        repository.delete(produto);
+        if (produto.imagem != null) arquivos.excluirAposCommit(produto.imagem.objectKey);
+        if (pedidos.temProdutoNoHistorico(id) || CatalogoLoja.exemploInicial(produto.codigoLoja)) {
+            produto.excluidoEm = Instant.now();
+            produto.publicadoLoja = false;
+            produto.imagem = null;
+        } else {
+            repository.delete(produto);
+        }
     }
 
     private Produto encontrarProduto(Long id) {
-        return repository.findByIdOptional(id)
+        return repository.buscarAtivo(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Produto nao encontrado"));
+    }
+
+    private Produto bloquearProduto(Long id) {
+        return repository.bloquearAtivo(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Produto nao encontrado"));
     }
 
@@ -118,9 +145,17 @@ public class ProdutoServiceImpl implements ProdutoService {
         produto.categoria = categoria;
         produto.modelo = modelo;
         produto.fornecedor = fornecedor;
-        if (dados.removerImagem()) {
-            produto.imagem = null;
-        } else if (novaImagem != null) {
+        if (dados.publicadoLoja() != null) {
+            CatalogoLoja.definirPublicacao(produto, dados.publicadoLoja());
+        } else if (Boolean.TRUE.equals(produto.publicadoLoja) && !CatalogoLoja.vinculoValido(produto)) {
+            CatalogoLoja.definirPublicacao(produto, false);
+        }
+        if (dados.removerImagem() || novaImagem != null) {
+            if (produto.imagem != null) arquivos.excluirAposCommit(produto.imagem.objectKey);
+            if (novaImagem != null) {
+                novaImagem.objectKey = arquivos.salvar("produtos", novaImagem.conteudo, novaImagem.tipo);
+                novaImagem.conteudo = new byte[0];
+            }
             produto.imagem = novaImagem;
         }
     }

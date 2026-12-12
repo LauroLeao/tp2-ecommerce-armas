@@ -1,7 +1,8 @@
-import { HttpClient, HttpHeaders } from '@angular/common/http';
+import { API_BASE_URL } from '../config/api-base';
+import { HttpClient } from '@angular/common/http';
 import { Injectable, PLATFORM_ID, inject, signal } from '@angular/core';
 import { isPlatformBrowser } from '@angular/common';
-import { Observable, catchError, of, switchMap, tap } from 'rxjs';
+import { Observable, catchError, finalize, of, shareReplay, switchMap, tap, throwError } from 'rxjs';
 import { Cliente, ClienteRequest } from '../models/cliente.model';
 
 export interface Sessao {
@@ -15,7 +16,8 @@ export interface Sessao {
 export class AuthService {
   private readonly http = inject(HttpClient);
   private readonly browser = isPlatformBrowser(inject(PLATFORM_ID));
-  private readonly api = 'http://localhost:8080/auth';
+  private readonly api = `${API_BASE_URL}/auth`;
+  private renovacao?: Observable<void>;
   readonly usuario = signal<Sessao | null>(null);
 
   carregar(): Observable<Sessao | null> {
@@ -30,11 +32,20 @@ export class AuthService {
   }
 
   entrar(email: string, senha: string): Observable<Sessao | null> {
-    const dados = new URLSearchParams({ j_username: email.trim().toLowerCase(), j_password: senha });
-    return this.http.post('http://localhost:8080/j_security_check', dados.toString(), {
-      headers: new HttpHeaders({ 'Content-Type': 'application/x-www-form-urlencoded' }),
-      responseType: 'text',
+    return this.http.post<void>(`${this.api}/login`, {
+      email: email.trim().toLowerCase(), senha,
     }).pipe(switchMap(() => this.carregar()));
+  }
+
+  renovarSessao(): Observable<void> {
+    // Requisições concorrentes compartilham uma única renovação do cookie.
+    if (!this.renovacao) {
+      this.renovacao = this.http.post<void>(`${this.api}/refresh`, {}).pipe(
+        finalize(() => { this.renovacao = undefined; }),
+        shareReplay({ bufferSize: 1, refCount: false }),
+      );
+    }
+    return this.renovacao;
   }
 
   cadastrar(cliente: ClienteRequest, senha: string): Observable<Cliente> {
@@ -57,6 +68,11 @@ export class AuthService {
   sair(): Observable<void> {
     return this.http.post<void>(`${this.api}/logout`, {}).pipe(
       tap(() => this.usuario.set(null)),
+      catchError((erro) => {
+        // A resposta 503 do backend também remove os cookies locais.
+        if (erro.status === 503) this.usuario.set(null);
+        return throwError(() => erro);
+      }),
     );
   }
 }

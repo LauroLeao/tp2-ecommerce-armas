@@ -1,0 +1,62 @@
+<div class="loja-largura loja-espaco">
+  <nav class="loja-migalhas" aria-label="Localização"><a routerLink="/">Início</a><span aria-hidden="true">/</span><a routerLink="/loja">Catálogo</a><span aria-hidden="true">/</span><span>{{ produto()?.nome || 'Produto' }}</span></nav>
+  @if (loja.carregando()) { <p class="loja-mensagem" role="status">Carregando ficha…</p> }
+  @else if (loja.erro()) {
+    <div class="loja-mensagem" role="alert">{{ loja.erro() }} <button class="loja-secundario" (click)="loja.carregar()">Tentar novamente</button></div>
+  } @else if (produto(); as item) {
+    <article class="loja-ficha">
+      <div>
+        <div class="loja-ficha-imagem"><img [src]="loja.foto(item, imagemAtual)" [alt]="item.nome"></div>
+        @if (item.imagens.length > 1) {
+          <div class="loja-galeria" role="group" aria-label="Fotos do produto">
+            @for (imagem of item.imagens; track imagem; let i = $index) {
+              <button type="button" [attr.aria-pressed]="imagemAtual === i" [attr.aria-label]="'Ver foto ' + (i + 1)" (click)="selecao.set({ codigo: item.codigo, indice: i })">
+                <img [src]="loja.foto(item, i)" alt="">
+              </button>
+            }
+          </div>
+        }
+      </div>
+      <div class="loja-ficha-info">
+        <span class="loja-categoria">{{ item.categoria }}</span>
+        <h1>{{ item.nome }}</h1>
+        <p>{{ item.descricao }}</p>
+        <strong class="loja-preco">{{ item.preco | currency:'BRL' }}</strong>
+        <p class="loja-disponibilidade" [class.esgotado]="!item.estoque">{{ item.estoque > 0 ? 'Em estoque' : 'Indisponível' }}</p>
+        <div class="loja-botoes">
+          <button type="button" class="loja-botao" (click)="adicionar()" [disabled]="!item.estoque">Adicionar ao carrinho</button>
+          <a class="loja-secundario" routerLink="/carrinho">Ver carrinho</a>
+        </div>
+        @if (aviso(); as mensagem) {
+          @if (mensagem.codigo === item.codigo) { <p class="loja-feedback" [class.loja-feedback-sucesso]="mensagem.sucesso" role="status">{{ mensagem.texto }}</p> }
+        }
+        <app-loja-frete />
+        <section class="loja-especificacoes">
+          <h2>Características</h2>
+          <dl>
+            @for (campo of item.caracteristicas; track campo.titulo) {
+              <div><dt>{{ campo.titulo }}</dt><dd>{{ campo.valor }}</dd></div>
+            }
+          </dl>
+        </section>
+      </div>
+    </article>
+    @if (relacionados().length) {
+      <section class="loja-relacionados">
+        <h2>Veja também</h2>
+        <div class="loja-produtos">
+          @for (outro of relacionados(); track outro.codigo) {
+            <article class="loja-produto">
+              <a class="loja-produto-foto" [routerLink]="['/loja/produto', outro.codigo]"><img [src]="loja.foto(outro)" [alt]="outro.nome" loading="lazy"></a>
+              <div class="loja-produto-info"><h3><a [routerLink]="['/loja/produto', outro.codigo]">{{ outro.nome }}</a></h3><strong class="loja-preco">{{ outro.preco | currency:'BRL' }}</strong></div>
+            </article>
+          }
+        </div>
+      </section>
+    }
+  } @else {
+    <h1>Produto indisponível</h1>
+    <p>Este item não está no catálogo.</p>
+    <a class="loja-botao" routerLink="/loja">Ver catálogo</a>
+  }
+</div>

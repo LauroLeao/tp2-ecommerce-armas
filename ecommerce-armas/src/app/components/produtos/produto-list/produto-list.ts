@@ -36,6 +36,7 @@ export class ProdutoList implements OnInit, OnDestroy {
   carregando = true;
   erro = '';
   excluindoId?: number;
+  alterandoPublicacaoId?: number;
   private requisicao?: Subscription;
   private readonly changeDetector = inject(ChangeDetectorRef);
 
@@ -70,11 +71,30 @@ export class ProdutoList implements OnInit, OnDestroy {
     this.pageSize = event.pageSize;
     this.carregarProdutos();
   }
+  alternarPublicacao(produto: Produto): void {
+    const id = produto.id;
+    if (!id || !produto.elegivelLoja || this.alterandoPublicacaoId) return;
+    this.alterandoPublicacaoId = id;
+    this.erro = '';
+    this.produtoService.alterarPublicacaoLoja(id, !produto.publicadoLoja).subscribe({
+      next: atualizado => {
+        this.produtos = this.produtos.map(item => item.id === id ? atualizado : item);
+        this.alterandoPublicacaoId = undefined;
+        this.changeDetector.markForCheck();
+      },
+      error: resposta => {
+        this.alterandoPublicacaoId = undefined;
+        this.erro = resposta.error?.mensagem || 'Não foi possível atualizar a publicação.';
+        this.changeDetector.markForCheck();
+      },
+    });
+  }
+
   excluir(produto: Produto): void {
     if (
       !produto.id ||
       this.excluindoId ||
-      !confirm('Deseja excluir o produto "' + produto.nome + '"?')
+      !confirm('Deseja excluir o produto "' + produto.nome + '" do estoque?')
     ) {
       return;
     }
@@ -84,9 +104,9 @@ export class ProdutoList implements OnInit, OnDestroy {
         this.excluindoId = undefined;
         this.carregarProdutos();
       },
-      error: () => {
+      error: resposta => {
         this.excluindoId = undefined;
-        this.erro = 'Não foi possível excluir o produto. Tente novamente.';
+        this.erro = resposta.error?.mensagem || 'Não foi possível excluir o produto. Tente novamente.';
         this.changeDetector.markForCheck();
       },
     });

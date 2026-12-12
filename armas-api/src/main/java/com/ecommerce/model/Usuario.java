@@ -1,10 +1,6 @@
 package com.ecommerce.model;
 
 import io.quarkus.hibernate.orm.panache.PanacheEntityBase;
-import io.quarkus.security.jpa.Password;
-import io.quarkus.security.jpa.Roles;
-import io.quarkus.security.jpa.UserDefinition;
-import io.quarkus.security.jpa.Username;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.FetchType;
@@ -17,21 +13,23 @@ import jakarta.persistence.Table;
 
 @Entity
 @Table(name = "conta_usuario")
-@UserDefinition
 public class Usuario extends PanacheEntityBase {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     public Long id;
 
-    @Username
     @Column(nullable = false, unique = true, length = 160)
     public String email;
 
-    @Password
+    // Coluna legada, sempre vazia nas contas vinculadas ao Keycloak.
+    // Conservada temporariamente para a migração não destrutiva do schema de desenvolvimento.
     @Column(nullable = false, length = 100)
-    public String senhaHash;
+    public String senhaHash = "";
 
-    @Roles
+    @Column(name = "keycloak_id", unique = true, length = 64)
+    public String keycloakId;
+
+
     @Column(nullable = false, length = 20)
     public String perfil;
 

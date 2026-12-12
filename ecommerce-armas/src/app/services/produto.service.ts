@@ -1,3 +1,4 @@
+import { API_BASE_URL } from '../config/api-base';
 import { Injectable } from '@angular/core';
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable } from 'rxjs';
@@ -8,7 +9,7 @@ import { PageResponse } from '../models/page-response.model';
   providedIn: 'root',
 })
 export class ProdutoService {
-  private readonly apiUrl = 'http://localhost:8080/produtos';
+  private readonly apiUrl = `${API_BASE_URL}/produtos`;
 
   constructor(private http: HttpClient) {}
 
@@ -22,7 +23,7 @@ export class ProdutoService {
   }
 
   obterUrlImagem(caminho?: string | null): string | null {
-    return caminho ? new URL(caminho, this.apiUrl).href : null;
+    return caminho ? caminho.startsWith('/') ? API_BASE_URL + caminho : caminho : null;
   }
 
   cadastrar(produto: ProdutoRequest): Observable<Produto> {
@@ -31,6 +32,10 @@ export class ProdutoService {
 
   editar(id: number, produto: ProdutoRequest): Observable<Produto> {
     return this.http.put<Produto>(`${this.apiUrl}/${id}`, produto);
+  }
+
+  alterarPublicacaoLoja(id: number, publicado: boolean): Observable<Produto> {
+    return this.http.put<Produto>(`${this.apiUrl}/${id}/publicacao`, { publicado });
   }
 
   excluir(id: number): Observable<void> {

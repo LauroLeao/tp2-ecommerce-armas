@@ -104,6 +104,19 @@
               </span>
               <div>
                 <span class="record-name">{{ obj.nome }}</span>
+                @if (obj.elegivelLoja) {
+                  <div class="publicacao-loja" aria-live="polite">
+                    @if (alterandoPublicacaoId === obj.id) {
+                      <span>Salvando…</span>
+                    } @else if (obj.publicadoLoja) {
+                      <a [routerLink]="['/loja/produto', obj.codigoLoja]" title="Ver a ficha na loja">Publicado na loja ↗</a>
+                    } @else {
+                      <span>Oculto na loja</span>
+                    }
+                  </div>
+                } @else {
+                  <span class="publicacao-loja">Somente no administrativo</span>
+                }
                 @if (obj.descricao) {
                   <span class="record-meta product-description" [title]="obj.descricao">{{
                     obj.descricao
@@ -149,20 +162,22 @@
         <ng-container matColumnDef="acao"
           ><th mat-header-cell *matHeaderCellDef>Ações</th>
           <td mat-cell *matCellDef="let obj">
-            <div class="row-actions">
-              <a
-                mat-icon-button
+            <div class="row-actions produto-acoes">
+              <button type="button" class="controle-publicacao" role="switch"
+                (click)="alternarPublicacao(obj)"
+                [attr.aria-checked]="obj.elegivelLoja === true && obj.publicadoLoja === true"
+                [attr.aria-label]="'Exibir ' + obj.nome + ' na loja'"
+                [title]="!obj.elegivelLoja ? 'Somente no administrativo' : obj.publicadoLoja ? 'Ocultar da loja' : 'Publicar na loja'"
+                [disabled]="!obj.elegivelLoja || !!alterandoPublicacaoId"></button>
+              <a class="produto-acao-icone produto-acao-editar"
                 [routerLink]="['/produtos/edit', obj.id]"
                 [attr.aria-label]="'Editar ' + obj.nome"
-                title="Editar produto"
-                ><mat-icon svgIcon="edit"></mat-icon></a
-              ><button
-                mat-icon-button
-                color="warn"
+                title="Editar produto"><mat-icon svgIcon="edit"></mat-icon></a>
+              <button type="button" class="produto-acao-icone produto-acao-excluir"
                 (click)="excluir(obj)"
                 [disabled]="!!excluindoId"
                 [attr.aria-label]="'Excluir ' + obj.nome"
-                title="Excluir produto"
+                title="Excluir produto do estoque"
               >
                 <mat-icon svgIcon="delete_outline"></mat-icon>
               </button>
