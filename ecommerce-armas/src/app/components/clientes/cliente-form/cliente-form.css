@@ -1,8 +1,9 @@
 :host {
   display: block;
 }
+.enderecos-perfil { margin-bottom: 20px; }
 .account-fields { padding: 24px 0 0; margin-top: 23px; border-top: 1px solid var(--panel-border); }
-.account-fields h3 { display: flex; align-items: center; gap: 8px; margin: 0 0 6px; font-size: 16px; }
+.account-fields h3 { display: flex; align-items: center; gap: 8px; margin: 0 0 6px; font-size: 1rem; }
 .account-fields h3 mat-icon { color: var(--red-text); }
 .account-fields p { color: var(--text-muted); margin: 0 0 18px; }
 .panel-heading {
@@ -120,7 +121,7 @@
 .preview-avatar mat-icon {
   width: 38px;
   height: 38px;
-  font-size: 38px;
+  font-size: 2.375rem;
 }
 .preview-identity h3 {
   margin: 0 0 7px;
@@ -146,7 +147,7 @@
 .preview-details dt mat-icon {
   width: 17px;
   height: 17px;
-  font-size: 17px;
+  font-size: 1.0625rem;
 }
 .preview-details dd {
   margin: 8px 0 0 25px;
@@ -170,7 +171,7 @@
   flex: 0 0 17px;
   width: 17px;
   height: 17px;
-  font-size: 17px;
+  font-size: 1.0625rem;
   margin-top: 2px;
 }
 .delete-client {

@@ -1,6 +1,6 @@
 <div class="loja-largura loja-espaco">
   <nav class="loja-migalhas" aria-label="Localização"><a routerLink="/">Início</a><span aria-hidden="true">/</span><a routerLink="/carrinho">Carrinho</a><span aria-hidden="true">/</span><span>Finalização</span></nav>
-  <div class="loja-titulo"><h1>Finalizar compra</h1></div>
+  <div class="loja-titulo"><h1 data-libras-texto>Finalizar compra</h1></div>
   @if (loja.carregando()) {
     <p class="loja-mensagem" role="status">Conferindo os itens…</p>
   } @else if (!loja.prontoParaComprar()) {
@@ -9,7 +9,7 @@
     <div class="loja-colunas">
       <div class="loja-etapas">
         <section class="loja-etapa">
-          <h2><span>1</span> Seus dados</h2>
+          <h2 data-libras-texto><span>1</span> Seus dados</h2>
           @if (auth.usuario(); as usuario) {
             @if (usuario.perfil === 'CLIENTE') {
               <p><strong>{{ usuario.nome }}</strong><br><span>{{ usuario.email }}</span></p>
@@ -26,7 +26,7 @@
           }
         </section>
         <section class="loja-etapa">
-          <h2><span>2</span> Entrega</h2>
+          <h2 data-libras-texto><span>2</span> Entrega</h2>
           <fieldset class="loja-entregas" [disabled]="enviando()">
             <legend class="loja-sr">Forma de entrega</legend>
             <label><input type="radio" name="entrega" [checked]="loja.entrega() === 'PADRAO'" (change)="selecionarEntrega('PADRAO')">
@@ -36,7 +36,17 @@
               <span><strong>Retirada simulada</strong><small>Sem endereço de entrega</small></span><strong>Grátis</strong>
             </label>
           </fieldset>
-          @if (loja.entrega() === 'PADRAO') {
+          @if (loja.entrega() === 'PADRAO' && auth.usuario()?.perfil === 'CLIENTE') {
+            <div class="loja-enderecos-salvos">
+              <app-enderecos-salvos [checkout]="true" [cepInicial]="loja.cepEntrega()"
+                [selecaoInicial]="enderecoId()" [usarSalvo]="!enderecoAvulso()" [bloqueado]="enviando()"
+                (selecionado)="selecionarEnderecoSalvo($event)" (editorAlterado)="editorEnderecoAberto.set($event)" />
+              @if (!enderecoAvulso() && !editorEnderecoAberto()) {
+                <button type="button" class="loja-secundario" (click)="usarEnderecoAvulso()" [disabled]="enviando()">Usar endereço só nesta compra</button>
+              }
+            </div>
+          }
+          @if (loja.entrega() === 'PADRAO' && (enderecoAvulso() || auth.usuario()?.perfil !== 'CLIENTE') && !editorEnderecoAberto()) {
             <fieldset class="loja-endereco" [formGroup]="endereco" [disabled]="enviando()">
               <legend class="loja-sr">Endereço de entrega</legend>
               <div class="loja-endereco-cep">
@@ -58,13 +68,13 @@
           }
         </section>
         <section class="loja-etapa">
-          <h2><span>3</span> Pagamento</h2>
+          <h2 data-libras-texto><span>3</span> Pagamento</h2>
           <p><strong>Pagamento simulado</strong><br><span>A confirmação gera um pedido para demonstração.</span></p>
           <label class="loja-aceite"><input type="checkbox" [checked]="aceito()" [disabled]="enviando()" (change)="aceito.set($any($event.target).checked)"> Estou ciente de que esta é uma compra simulada.</label>
         </section>
       </div>
       <aside class="loja-resumo" aria-label="Resumo do pedido">
-        <h2>Resumo do pedido</h2>
+        <h2 data-libras-texto>Resumo do pedido</h2>
         <ul class="loja-resumo-itens">
           @for (linha of loja.linhas(); track linha.codigo) {
             @if (linha.produto; as item) {
@@ -77,7 +87,7 @@
         <div class="loja-resumo-total"><span>Total</span><strong>{{ (loja.subtotal() + loja.frete()) / 100 | currency:'BRL' }}</strong></div>
         @if (erro()) { <p class="loja-erro" role="alert">{{ erro() }}</p> }
         <button type="button" class="loja-botao loja-botao-bloco"
-          [disabled]="auth.usuario()?.perfil !== 'CLIENTE' || enviando()" (click)="confirmar()">
+          [disabled]="auth.usuario()?.perfil !== 'CLIENTE' || enviando() || editorEnderecoAberto()" (click)="confirmar()">
           {{ enviando() ? 'Confirmando…' : 'Confirmar pedido simulado' }}
         </button>
         <a class="loja-voltar" routerLink="/carrinho">← Voltar ao carrinho</a>

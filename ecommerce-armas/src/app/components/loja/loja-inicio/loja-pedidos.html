@@ -1,6 +1,6 @@
 <div class="loja-largura loja-espaco">
   <nav class="loja-migalhas" aria-label="Localização"><a routerLink="/">Início</a><span aria-hidden="true">/</span><span>Meus pedidos</span></nav>
-  <div class="loja-titulo"><h1>Meus pedidos</h1></div>
+  <div class="loja-titulo"><h1 data-libras-texto>Meus pedidos</h1></div>
   @if (carregando()) { <p class="loja-mensagem" role="status">Carregando pedidos…</p> }
   @else if (erro()) {
     <div class="loja-mensagem" role="alert">{{ erro() }} <button class="loja-secundario" type="button" (click)="carregar()">Tentar novamente</button></div>
@@ -28,7 +28,7 @@
         </div>
       </details>
     } @empty {
-      <div class="loja-mensagem"><h2>Você ainda não tem pedidos</h2><a class="loja-botao" routerLink="/loja">Ver catálogo</a></div>
+      <div class="loja-mensagem"><h2 data-libras-texto>Você ainda não tem pedidos</h2><a class="loja-botao" routerLink="/loja">Ver catálogo</a></div>
     }
   }
 </div>

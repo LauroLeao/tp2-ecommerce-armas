@@ -2,9 +2,8 @@
   <section class="loja-banner" aria-labelledby="loja-banner-titulo">
     <div class="loja-largura loja-banner-inner">
       <div>
-        <p class="loja-subtitulo">Arsenal Store</p>
-        <h1 id="loja-banner-titulo">Airsoft, simulacros e proteção</h1>
-        <a class="loja-botao loja-botao-claro" routerLink="/" queryParamsHandling="preserve" fragment="produtos">Explorar produtos <span aria-hidden="true">→</span></a>
+        <h1 id="loja-banner-titulo" data-libras-texto>Airsoft, simulacros e proteção</h1>
+        <a class="loja-botao loja-botao-claro" routerLink="/" queryParamsHandling="preserve" fragment="produtos" data-libras-texto>Explorar produtos <span aria-hidden="true">→</span></a>
       </div>
       <img src="/loja/protecao-auditiva.webp" alt="" fetchpriority="high">
     </div>
@@ -13,7 +12,7 @@
 <section class="loja-largura loja-espaco" id="produtos" aria-labelledby="catalogo-titulo">
   <nav class="loja-migalhas" aria-label="Localização"><a routerLink="/">Início</a><span aria-hidden="true">/</span><span>Catálogo</span></nav>
   <div class="loja-titulo">
-    <h2 id="catalogo-titulo">{{ categoria() || (consulta() ? 'Resultados da busca' : 'Todos os produtos') }}</h2>
+    <h2 id="catalogo-titulo" data-libras-texto>{{ categoria() || (consulta() ? 'Resultados da busca' : 'Todos os produtos') }}</h2>
     @if (consulta()) { <p>Busca por “{{ consulta() }}”</p> }
   </div>
   @if (loja.carregando()) {
@@ -25,7 +24,7 @@
   } @else {
     <div class="loja-catalogo-grid">
       <aside aria-label="Filtros do catálogo">
-        <details class="loja-filtros" [open]="filtrosAbertos()">
+        <details data-libras-texto class="loja-filtros" [open]="filtrosAbertos()">
           <summary>Filtrar por categoria</summary>
           <nav aria-label="Selecionar categoria">
             <a [routerLink]="rotaCatalogo" [queryParams]="{ q: consulta() || null, ordem: ordem() || null }" [class.escolhido]="!categoria()">Todos</a>
@@ -46,7 +45,7 @@
       <div>
         <div class="loja-ordenacao">
           <span aria-live="polite">{{ resultados().length }} {{ resultados().length === 1 ? 'produto' : 'produtos' }}</span>
-          <nav aria-label="Ordenar produtos">
+          <nav aria-label="Ordenar produtos" data-libras-texto>
             <a [routerLink]="rotaCatalogo" queryParamsHandling="merge" [queryParams]="{ ordem: 'menor' }" [class.escolhido]="ordem() === 'menor'">Menor preço</a>
             <a [routerLink]="rotaCatalogo" queryParamsHandling="merge" [queryParams]="{ ordem: 'maior' }" [class.escolhido]="ordem() === 'maior'">Maior preço</a>
           </nav>
@@ -62,7 +61,7 @@
             @for (item of resultados(); track item.codigo) {
               <article class="loja-produto">
                 <a class="loja-produto-foto" [routerLink]="['/loja/produto', item.codigo]"><img [src]="loja.foto(item)" [alt]="item.nome" loading="lazy"></a>
-                <div class="loja-produto-info">
+                <div class="loja-produto-info" data-libras-texto>
                   <span class="loja-categoria">{{ item.categoria }}</span>
                   <h3><a [routerLink]="['/loja/produto', item.codigo]">{{ item.nome }}</a></h3>
                   <strong class="loja-preco">{{ item.preco | currency:'BRL' }}</strong>

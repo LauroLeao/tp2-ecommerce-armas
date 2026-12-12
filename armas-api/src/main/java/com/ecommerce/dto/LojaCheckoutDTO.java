@@ -8,6 +8,7 @@ import java.util.UUID;
 public record LojaCheckoutDTO(
         @NotNull UUID referencia,
         @Valid Endereco endereco,
+        @Positive Long enderecoId,
         @NotNull Entrega entrega,
         @NotNull @PositiveOrZero Long totalCentavos,
         @NotEmpty @Size(max = 20) List<@NotNull @Valid Item> itens) {

@@ -24,6 +24,7 @@ export interface EnderecoLoja {
 export interface CheckoutLoja {
   referencia: string;
   endereco: EnderecoLoja | null;
+  enderecoId?: number | null;
   entrega: EntregaLoja;
   totalCentavos: number;
   itens: { codigo: string; quantidade: number }[];

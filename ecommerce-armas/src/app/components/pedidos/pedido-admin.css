@@ -1,23 +1,23 @@
 :host { display: block; }
-.order-note { color: var(--text-muted); background: var(--surface-note); border: 1px solid var(--danger-border); border-radius: 8px; padding: 12px 16px; margin: 0 0 20px; font-size: 13px; }
+.order-note { color: var(--text-muted); background: var(--surface-note); border: 1px solid var(--danger-border); border-radius: 8px; padding: 12px 16px; margin: 0 0 20px; font-size: .8125rem; }
 .order-layout { display: grid; grid-template-columns: minmax(0, 1fr) 330px; gap: 20px; align-items: start; }
 .order-layout .panel { min-width: 0; }
 .order-filters { display: flex; gap: 12px; flex-wrap: wrap; }
 .order-filters mat-form-field { min-width: 190px; flex: 1; }
-.order-table { width: 100%; min-width: 700px; border-collapse: collapse; font-size: 12px; }
+.order-table { width: 100%; min-width: 700px; border-collapse: collapse; font-size: .75rem; }
 .order-table th { background: var(--surface-table); color: var(--text-secondary); text-align: left; padding: 16px 12px; }
 .order-table td { color: var(--text-secondary); border-top: 1px solid var(--panel-border); padding: 12px; }
 .order-table tr.selected, .order-table tbody tr:hover { background: var(--surface-selected); }
-.order-status { color: var(--warning-text); font-size: 11px; }
+.order-status { color: var(--warning-text); font-size: .6875rem; }
 .order-status.confirmed { color: var(--success-text); }
 .order-status.cancelled { color: var(--danger-text); }
 .order-detail { position: sticky; top: 20px; }
 .order-detail .panel-body { display: grid; gap: 8px; }
-.order-detail p { color: var(--text-muted); margin: 0; font-size: 13px; }
-.order-detail h3, .new-order h3 { margin: 10px 0 2px; font-size: 14px; }
-.detail-item, .detail-total, .product-option, .selected-item { display: flex; gap: 12px; align-items: center; justify-content: space-between; border-top: 1px solid var(--panel-border); padding: 12px 0; font-size: 13px; }
+.order-detail p { color: var(--text-muted); margin: 0; font-size: .8125rem; }
+.order-detail h3, .new-order h3 { margin: 10px 0 2px; font-size: .875rem; }
+.detail-item, .detail-total, .product-option, .selected-item { display: flex; gap: 12px; align-items: center; justify-content: space-between; border-top: 1px solid var(--panel-border); padding: 12px 0; font-size: .8125rem; }
 .detail-item small, .product-option small { display: block; color: var(--text-muted); margin-top: 4px; }
-.detail-total { font-size: 15px; }
+.detail-total { font-size: .9375rem; }
 .detail-total strong { color: var(--red-text); }
 .detail-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
 .new-order { margin-top: 20px; }

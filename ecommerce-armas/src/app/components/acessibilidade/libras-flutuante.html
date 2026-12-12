@@ -1,0 +1,22 @@
+<section #painel class="libras-painel" aria-label="Tradutor em Libras"
+  [class.reposicionado]="posicao()"
+  [style.left.px]="posicao()?.x" [style.top.px]="posicao()?.y">
+  <header>
+    <button class="libras-mover" type="button" aria-label="Mover painel de Libras"
+      title="Arraste o painel ou use as setas do teclado"
+      (pointerdown)="iniciarArrasto($event)" (pointermove)="mover($event)"
+      (lostpointercapture)="terminarArrasto()" (keydown)="moverPorTeclado($event)">
+      <mat-icon svgIcon="drag_indicator" aria-hidden="true"></mat-icon>
+      <strong>VLibras</strong>
+    </button>
+    <button type="button" class="libras-fechar" aria-label="Fechar painel de Libras" (click)="fechar.emit()">
+      <mat-icon svgIcon="close" aria-hidden="true"></mat-icon>
+    </button>
+  </header>
+  <div class="libras-acoes">
+    <p>Marque um trecho da página com o mouse e escolha <strong>Traduzir seleção</strong>.</p>
+    <button type="button" [disabled]="!pronto() || selecao().length < 3" (click)="traduzir()">Traduzir seleção</button>
+    <p role="status">{{ aviso() }}</p>
+  </div>
+  <iframe #quadro src="guia-libras.html" title="Avatar oficial do VLibras" sandbox="allow-scripts"></iframe>
+</section>

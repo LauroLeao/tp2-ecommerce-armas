@@ -6,7 +6,7 @@
 
 <div class="page-heading">
   <div>
-    <h1>{{ modoPublico ? 'Criar conta' : modoPerfil ? 'Meu perfil' : editando ? 'Editar cliente' : 'Cadastro de cliente' }}</h1>
+    <h1 data-libras-texto>{{ modoPublico ? 'Criar conta' : modoPerfil ? 'Meu perfil' : editando ? 'Editar cliente' : 'Cadastro de cliente' }}</h1>
     <p>
       {{
         modoPublico ? 'Preencha seus dados para criar seu acesso à loja.' : modoPerfil ? 'Atualize seus dados pessoais e seu endereço.' : editando
@@ -17,11 +17,19 @@
   </div>
 </div>
 
+@if (modoPerfil) {
+  <section class="panel enderecos-perfil">
+    <div class="panel-body">
+      <app-enderecos-salvos [bloqueado]="salvando" (principalAtualizado)="atualizarEnderecoPrincipal($event)" />
+    </div>
+  </section>
+}
+
 <form [formGroup]="formGroup" (ngSubmit)="salvar()" [attr.aria-busy]="salvando || excluindo">
   <div class="form-layout">
     <section class="panel">
       <div class="panel-heading">
-        <h2 class="section-title"><mat-icon svgIcon="person_outline"></mat-icon>Dados pessoais</h2>
+        <h2 data-libras-texto class="section-title"><mat-icon svgIcon="person_outline"></mat-icon>Dados pessoais</h2>
         <p class="section-description">Informações de identificação e contato do cliente.</p>
       </div>
       <div class="panel-body">
@@ -161,8 +169,9 @@
           }
         </section>
 
+        @if (!modoPerfil) {
         <div class="address-heading">
-          <h2 class="section-title"><mat-icon svgIcon="location_on"></mat-icon>Endereço</h2>
+          <h2 data-libras-texto class="section-title"><mat-icon svgIcon="location_on"></mat-icon>Endereço</h2>
           <p class="section-description">Se souber o CEP, consulte para preencher o endereço. Caso contrário, informe os dados e busque estado e município abaixo.</p>
         </div>
         @if (enderecoAntigo) {
@@ -267,6 +276,8 @@
 
         @if (erroLocalidades) {
           <div class="feedback error" role="alert">{{ erroLocalidades }}</div>
+        }
+
         }
 
         @if (erro) {

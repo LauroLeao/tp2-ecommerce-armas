@@ -1,0 +1,208 @@
+.a11y-atalho {
+  position: fixed;
+  z-index: 40;
+  inset-inline-end: 18px;
+  inset-block-end: 22px;
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  color: #fff;
+  background: var(--red-dark);
+  border: 1px solid var(--red-text);
+  border-radius: 50%;
+  box-shadow: 0 4px 20px #0006;
+  cursor: pointer;
+}
+.a11y-atalho:hover {
+  background: var(--red-hover);
+}
+.a11y-atalho mat-icon {
+  width: 28px;
+  height: 28px;
+}
+dialog {
+  position: fixed;
+  inset: auto 18px 22px auto;
+  width: min(29rem, calc(100% - 36px));
+  max-height: calc(100dvh - 44px);
+  margin: 0;
+  padding: 0;
+  overflow: auto;
+  color: var(--text-main);
+  background: var(--panel-bg);
+  border: 1px solid var(--outline-strong);
+  border-radius: 16px;
+  box-shadow: 0 12px 48px #0006;
+}
+dialog::backdrop {
+  background: #0008;
+}
+.a11y-cabecalho {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 18px;
+  border-bottom: 1px solid var(--panel-border);
+  background: var(--panel-gradient);
+}
+h2 {
+  margin: 0;
+  font-size: 1.15rem;
+}
+.a11y-conteudo {
+  padding: 8px 18px 16px;
+}
+.a11y-texto,
+.a11y-ajuste {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 48px;
+  padding-block: 10px;
+}
+.a11y-tamanho {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-variant-numeric: tabular-nums;
+}
+.a11y-tamanho span {
+  min-width: 4ch;
+  text-align: center;
+}
+.a11y-icone,
+.a11y-secundario {
+  min-height: 36px;
+  color: var(--text-main);
+  background: var(--surface-field);
+  border: 1px solid var(--outline-strong);
+  border-radius: 8px;
+  cursor: pointer;
+}
+.a11y-icone {
+  display: grid;
+  flex: none;
+  place-items: center;
+  min-width: 36px;
+}
+.a11y-icone[aria-disabled='true'] {
+  opacity: .6;
+  cursor: not-allowed;
+}
+.a11y-ajuste {
+  width: 100%;
+  padding-inline: 0;
+  text-align: start;
+  color: inherit;
+  background: transparent;
+  border: 0;
+  border-top: 1px solid var(--panel-border);
+  cursor: pointer;
+}
+.a11y-ajuste small {
+  display: block;
+  margin-top: 3px;
+  color: var(--text-muted);
+  line-height: 1.35;
+}
+.a11y-interruptor {
+  display: flex;
+  flex: none;
+  align-items: center;
+  width: 38px;
+  height: 22px;
+  padding: 3px;
+  border-radius: 20px;
+  background: var(--surface-field);
+  border: 1px solid var(--outline-strong);
+}
+.a11y-interruptor::after {
+  content: '';
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--text-secondary);
+}
+[aria-checked='true'] .a11y-interruptor {
+  justify-content: end;
+  background: var(--red-dark);
+  border-color: var(--red-text);
+}
+[aria-checked='true'] .a11y-interruptor::after {
+  background: #fff;
+}
+.a11y-icone:not([aria-disabled='true']):hover,
+.a11y-secundario:hover,
+.a11y-ajuste:hover {
+  background: var(--surface-hover);
+}
+.a11y-acoes {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  border-top: 1px solid var(--panel-border);
+  padding-top: 14px;
+}
+.a11y-secundario {
+  padding: 7px 12px;
+}
+.a11y-restaurar {
+  min-height: 36px;
+  padding: 6px 0;
+  border: 0;
+  background: none;
+  color: var(--red-text);
+  text-decoration: underline;
+  cursor: pointer;
+}
+.a11y-ajuda,
+.a11y-contato {
+  margin-bottom: 14px;
+}
+.a11y-contato {
+  display: grid;
+  gap: 6px;
+}
+.a11y-contato label {
+  margin-top: 6px;
+  font-weight: 600;
+}
+.a11y-contato input,
+.a11y-contato textarea {
+  width: 100%;
+  padding: 8px 10px;
+  color: var(--text-main);
+  background: var(--surface-field);
+  border: 1px solid var(--outline-strong);
+  border-radius: 6px;
+}
+.a11y-contato textarea {
+  resize: vertical;
+}
+.a11y-erro {
+  color: var(--danger-text);
+}
+.a11y-confirmacao {
+  padding: 10px 12px;
+  color: var(--success-text);
+  background: var(--success-bg);
+  border: 1px solid var(--success-border);
+  border-radius: 8px;
+}
+details {
+  padding-block: 12px;
+  border-bottom: 1px solid var(--panel-border);
+}
+summary {
+  font-weight: 600;
+  cursor: pointer;
+}
+details p,
+.a11y-instrucao {
+  margin: 10px 0;
+  line-height: 1.5;
+}

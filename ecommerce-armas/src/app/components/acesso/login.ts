@@ -7,6 +7,7 @@ import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatIconModule } from '@angular/material/icon';
 import { AuthService } from '../../services/auth.service';
+import { destinoAposAcesso } from '../../services/auth.guard';
 
 @Component({
   selector: 'app-login',
@@ -37,7 +38,7 @@ export class Login {
     this.auth.entrar(email, senha).subscribe({
       next: (usuario) => {
         this.carregando = false;
-        if (usuario) this.router.navigate([this.retornarCompra && usuario.perfil === 'CLIENTE' ? '/finalizar-compra' : '/painel']);
+        if (usuario) void this.router.navigate([destinoAposAcesso(usuario.perfil, this.retornarCompra)]);
         else this.erro = 'Não foi possível abrir a sessão. Tente novamente.';
         this.cd.markForCheck();
       },

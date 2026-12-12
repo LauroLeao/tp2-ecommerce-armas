@@ -10,7 +10,7 @@
   white-space: nowrap;
 }
 .client-count mat-icon {
-  font-size: 19px;
+  font-size: 1.1875rem;
   height: 19px;
   width: 19px;
 }
@@ -37,7 +37,7 @@
   min-width: 210px;
 }
 .mat-column-acao {
-  width: 140px;
+  min-width: 168px;
   text-align: center;
 }
 .table-footer {

@@ -3,14 +3,16 @@ import { ProdutoList } from './components/produtos/produto-list/produto-list';
 import { ProdutoForm } from './components/produtos/produto-form/produto-form';
 import { produtoResolver } from './resolvers/produto-resolver';
 import { ClienteList } from './components/clientes/cliente-list/cliente-list';
-import { ClienteForm } from './components/clientes/cliente-form/cliente-form';
 import { clienteResolver } from './resolvers/cliente-resolver';
 import { CadastroAdmin } from './components/cadastros/cadastro-admin';
 import { PedidoAdmin } from './components/pedidos/pedido-admin';
 import { Login } from './components/acesso/login';
 import { Painel } from './components/painel/painel';
-import { exigirPerfil, redirecionarPainel } from './services/auth.guard';
+import { exigirPerfil, redirecionarUsuarioAutenticado } from './services/auth.guard';
 import { meuClienteResolver } from './resolvers/meu-cliente-resolver';
+
+const carregarFormularioCliente = () =>
+  import('./components/clientes/cliente-form/cliente-form').then(m => m.ClienteForm);
 
 export const routes: Routes = [
   {
@@ -26,10 +28,10 @@ export const routes: Routes = [
       { path: 'meus-pedidos', canActivate: [exigirPerfil('CLIENTE')], loadComponent: () => import('./components/loja/loja-inicio/loja-pedidos').then(m => m.LojaPedidos), title: 'Meus pedidos | Arsenal Store' },
     ]
   },
-  { path: 'login', component: Login, canActivate: [redirecionarPainel], title: 'Entrar' },
-  { path: 'cadastro', component: ClienteForm, canActivate: [redirecionarPainel], title: 'Criar conta' },
+  { path: 'login', component: Login, canActivate: [redirecionarUsuarioAutenticado], title: 'Entrar' },
+  { path: 'cadastro', loadComponent: carregarFormularioCliente, canActivate: [redirecionarUsuarioAutenticado], title: 'Criar conta' },
   { path: 'painel', component: Painel, canActivate: [exigirPerfil()], title: 'Painel inicial' },
-  { path: 'perfil', component: ClienteForm, canActivate: [exigirPerfil('CLIENTE')], resolve: { cliente: meuClienteResolver }, title: 'Meu perfil' },
+  { path: 'perfil', loadComponent: carregarFormularioCliente, canActivate: [exigirPerfil('CLIENTE')], resolve: { cliente: meuClienteResolver }, title: 'Meu perfil' },
   {
     path: 'produtos',
     component: ProdutoList,
@@ -59,13 +61,13 @@ export const routes: Routes = [
   },
   {
     path: 'clientes/new',
-    component: ClienteForm,
+    loadComponent: carregarFormularioCliente,
     canActivate: [exigirPerfil('ADMIN')],
     title: 'Novo Cliente'
   },
   {
     path: 'clientes/edit/:id',
-    component: ClienteForm,
+    loadComponent: carregarFormularioCliente,
     canActivate: [exigirPerfil('ADMIN')],
     title: 'Editar Cliente',
     resolve: {

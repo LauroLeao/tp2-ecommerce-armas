@@ -2,14 +2,14 @@
   <section class="login-intro" aria-label="Boas-vindas">
     <img src="arsenal-mark.svg" width="66" height="78" alt="" />
     <span class="eyebrow">ARSENAL STORE</span>
-    <h1>Bem-vindo à<br /><strong>Arsenal Store</strong></h1>
+    <h1 data-libras-texto>Bem-vindo à<br /><strong>Arsenal Store</strong></h1>
     <p>Acesse sua conta para acompanhar seus pedidos ou administrar a loja.</p>
     <div class="login-watermark" aria-hidden="true"><img src="arsenal-mark.svg" alt="" /></div>
   </section>
   <section class="panel login-panel" aria-labelledby="login-titulo">
     <div class="login-panel-content">
       <span class="eyebrow">ACESSO À CONTA</span>
-      <h2 id="login-titulo">Entrar</h2>
+      <h2 data-libras-texto id="login-titulo">Entrar</h2>
       <p>Informe seu e-mail e senha.</p>
       @if (erro) { <div class="feedback error" role="alert">{{ erro }}</div> }
       <form [formGroup]="form" (ngSubmit)="entrar()">
@@ -33,8 +33,7 @@
         </button>
       </form>
       <div class="login-divider"><span>ou</span></div>
-      <a mat-stroked-button class="secondary-button login-register" routerLink="/cadastro" [queryParams]="retornarCompra ? { retorno: 'finalizar-compra' } : {}">Criar conta de cliente</a>
-      <p class="login-hint">O acesso administrativo é configurado pelo responsável do sistema.</p>
+      <a mat-stroked-button class="secondary-button login-register" routerLink="/cadastro" [queryParams]="retornarCompra ? { retorno: 'finalizar-compra' } : {}">Criar conta</a>
     </div>
   </section>
 </div>

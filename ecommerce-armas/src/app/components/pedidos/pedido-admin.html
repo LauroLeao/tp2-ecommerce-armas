@@ -1,7 +1,7 @@
 <header class="page-heading">
   <div>
     <span class="eyebrow">VENDAS</span>
-    <h1>Pedidos de clientes</h1>
+    <h1 data-libras-texto>Pedidos de clientes</h1>
     <p>Consulte o que cada cliente comprou e acompanhe o status do pedido.</p>
   </div>
   <button mat-flat-button class="primary-button" type="button" (click)="abrirNovo()">
@@ -63,7 +63,7 @@
   </section>
 
   <aside class="panel order-detail">
-    <div class="panel-heading"><h2 class="section-title">Detalhes do pedido</h2></div>
+    <div class="panel-heading"><h2 data-libras-texto class="section-title">Detalhes do pedido</h2></div>
     @if (selecionado; as pedido) {
       <div class="panel-body">
         <strong>Pedido #{{ pedido.id }}</strong>
@@ -102,7 +102,7 @@
 
 @if (novoAberto) {
   <section class="panel new-order" id="novo-pedido" aria-label="Registrar pedido">
-    <div class="panel-heading"><div><span class="eyebrow">REGISTRO ADMINISTRATIVO</span><h2 class="section-title">Novo pedido</h2></div></div>
+    <div class="panel-heading"><div><span class="eyebrow">REGISTRO ADMINISTRATIVO</span><h2 data-libras-texto class="section-title">Novo pedido</h2></div></div>
     <div class="panel-body new-order-body">
       <mat-form-field appearance="outline">
         <mat-label>Cliente</mat-label>

@@ -1,12 +1,12 @@
 <div class="loja-largura loja-espaco">
   <nav class="loja-migalhas" aria-label="Localização"><a routerLink="/">Início</a><span aria-hidden="true">/</span><span>Carrinho</span></nav>
-  <div class="loja-titulo"><h1>Carrinho de compras</h1></div>
+  <div class="loja-titulo"><h1 data-libras-texto>Carrinho de compras</h1></div>
   @if (loja.carregando()) { <p class="loja-mensagem" role="status">Atualizando carrinho…</p> }
   @else if (loja.erro()) {
     <div class="loja-mensagem" role="alert">{{ loja.erro() }} <button type="button" class="loja-secundario" (click)="loja.carregar()">Tentar novamente</button></div>
   } @else if (!loja.linhas().length) {
     <div class="loja-mensagem">
-      <h2>Seu carrinho está vazio</h2>
+      <h2 data-libras-texto>Seu carrinho está vazio</h2>
       <a class="loja-botao" routerLink="/loja">Explorar produtos</a>
     </div>
   } @else {
@@ -41,7 +41,7 @@
         <a class="loja-voltar" routerLink="/loja">← Continuar comprando</a>
       </div>
       <aside class="loja-resumo" aria-label="Resumo do carrinho">
-        <h2>Resumo da compra</h2>
+        <h2 data-libras-texto>Resumo da compra</h2>
         <div><span>Subtotal</span><strong>{{ loja.subtotal() / 100 | currency:'BRL' }}</strong></div>
         <app-loja-frete />
         <p>Escolha a forma de entrega na finalização.</p>

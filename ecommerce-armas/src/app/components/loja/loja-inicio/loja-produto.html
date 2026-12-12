@@ -1,5 +1,5 @@
 <div class="loja-largura loja-espaco">
-  <nav class="loja-migalhas" aria-label="Localização"><a routerLink="/">Início</a><span aria-hidden="true">/</span><a routerLink="/loja">Catálogo</a><span aria-hidden="true">/</span><span>{{ produto()?.nome || 'Produto' }}</span></nav>
+  <nav class="loja-migalhas" aria-label="Localização" data-libras-texto><a routerLink="/">Início</a><span aria-hidden="true">/</span><a routerLink="/loja">Catálogo</a><span aria-hidden="true">/</span><span>{{ produto()?.nome || 'Produto' }}</span></nav>
   @if (loja.carregando()) { <p class="loja-mensagem" role="status">Carregando ficha…</p> }
   @else if (loja.erro()) {
     <div class="loja-mensagem" role="alert">{{ loja.erro() }} <button class="loja-secundario" (click)="loja.carregar()">Tentar novamente</button></div>
@@ -19,11 +19,11 @@
       </div>
       <div class="loja-ficha-info">
         <span class="loja-categoria">{{ item.categoria }}</span>
-        <h1>{{ item.nome }}</h1>
-        <p>{{ item.descricao }}</p>
+        <h1 data-libras-texto>{{ item.nome }}</h1>
+        <p data-libras-texto>{{ item.descricao }}</p>
         <strong class="loja-preco">{{ item.preco | currency:'BRL' }}</strong>
         <p class="loja-disponibilidade" [class.esgotado]="!item.estoque">{{ item.estoque > 0 ? 'Em estoque' : 'Indisponível' }}</p>
-        <div class="loja-botoes">
+        <div class="loja-botoes" data-libras-texto>
           <button type="button" class="loja-botao" (click)="adicionar()" [disabled]="!item.estoque">Adicionar ao carrinho</button>
           <a class="loja-secundario" routerLink="/carrinho">Ver carrinho</a>
         </div>
@@ -31,7 +31,7 @@
           @if (mensagem.codigo === item.codigo) { <p class="loja-feedback" [class.loja-feedback-sucesso]="mensagem.sucesso" role="status">{{ mensagem.texto }}</p> }
         }
         <app-loja-frete />
-        <section class="loja-especificacoes">
+        <section class="loja-especificacoes" data-libras-texto>
           <h2>Características</h2>
           <dl>
             @for (campo of item.caracteristicas; track campo.titulo) {
@@ -48,7 +48,7 @@
           @for (outro of relacionados(); track outro.codigo) {
             <article class="loja-produto">
               <a class="loja-produto-foto" [routerLink]="['/loja/produto', outro.codigo]"><img [src]="loja.foto(outro)" [alt]="outro.nome" loading="lazy"></a>
-              <div class="loja-produto-info"><h3><a [routerLink]="['/loja/produto', outro.codigo]">{{ outro.nome }}</a></h3><strong class="loja-preco">{{ outro.preco | currency:'BRL' }}</strong></div>
+              <div class="loja-produto-info" data-libras-texto><h3><a [routerLink]="['/loja/produto', outro.codigo]">{{ outro.nome }}</a></h3><strong class="loja-preco">{{ outro.preco | currency:'BRL' }}</strong></div>
             </article>
           }
         </div>

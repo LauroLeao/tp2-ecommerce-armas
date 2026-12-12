@@ -1,0 +1,127 @@
+<button
+  #atalho
+  class="a11y-atalho"
+  type="button"
+  aria-label="Acessibilidade"
+  title="Acessibilidade"
+  aria-haspopup="dialog"
+  aria-controls="arsenal-acessibilidade"
+  [attr.aria-expanded]="aberto()"
+  (click)="abrir(dialogo)"
+>
+  <mat-icon svgIcon="accessibility" aria-hidden="true"></mat-icon>
+</button>
+
+<dialog #dialogo id="arsenal-acessibilidade" aria-labelledby="a11y-titulo"
+  (close)="aoFechar(atalho)">
+  <header class="a11y-cabecalho">
+    <h2 #titulo id="a11y-titulo" tabindex="-1">
+      @switch (secao()) {
+        @case ('ajuda') { Central de ajuda }
+        @case ('contato') { Enviar dúvida }
+        @default { Acessibilidade }
+      }
+    </h2>
+    <button class="a11y-icone" type="button" aria-label="Fechar acessibilidade"
+      autofocus (click)="dialogo.close()">
+      <mat-icon svgIcon="close" aria-hidden="true"></mat-icon>
+    </button>
+  </header>
+
+  <div class="a11y-conteudo">
+    @switch (secao()) {
+      @case ('ajuda') {
+        <div class="a11y-ajuda">
+          <details>
+            <summary>Como entro na minha conta?</summary>
+            <p>No topo da loja, escolha Entrar. Para se cadastrar, use Criar conta no rodapé.</p>
+          </details>
+          <details>
+            <summary>Como encontro um produto?</summary>
+            <p>No catálogo, digite o nome na busca ou escolha uma categoria. Selecione o produto para ver sua ficha.</p>
+          </details>
+          <details>
+            <summary>Como vejo meus pedidos?</summary>
+            <p>Com a conta de cliente aberta, acesse Meus pedidos para consultar os itens e o status. No painel administrativo, abra Pedidos para consultar os registros da loja.</p>
+          </details>
+          <details>
+            <summary>Como navego pelo teclado?</summary>
+            <p>Use Tab para avançar e Shift + Tab para voltar. Pressione Enter para acionar links e botões. Use Esc para fechar o menu.</p>
+          </details>
+        </div>
+        <div class="a11y-acoes">
+          <button class="a11y-secundario" type="button" (click)="abrirContato(titulo)">Enviar dúvida</button>
+          <button class="a11y-secundario" type="button" (click)="mostrar('ajustes', titulo)">Voltar aos ajustes</button>
+        </div>
+      }
+      @case ('contato') {
+        <p class="a11y-instrucao">Contato de demonstração. A mensagem fica nesta tela durante a simulação.</p>
+        <div #confirmacao role="status" tabindex="-1">
+          @if (envioSimulado()) {
+            <p class="a11y-confirmacao">Envio simulado com sucesso. Nenhum e-mail foi enviado.</p>
+          }
+        </div>
+        @if (!envioSimulado()) {
+          <form id="a11y-contato" class="a11y-contato" [formGroup]="contato" (ngSubmit)="simularEnvio(confirmacao)">
+            <label for="a11y-assunto">Assunto</label>
+            <input id="a11y-assunto" formControlName="assunto" maxlength="100" required
+              [attr.aria-invalid]="contato.controls.assunto.touched && contato.controls.assunto.invalid"
+              [attr.aria-describedby]="contato.controls.assunto.touched && contato.controls.assunto.invalid ? 'a11y-assunto-erro' : null">
+            @if (contato.controls.assunto.touched && contato.controls.assunto.invalid) {
+              <span id="a11y-assunto-erro" class="a11y-erro">Informe o assunto com até 100 caracteres.</span>
+            }
+            <label for="a11y-mensagem">Mensagem</label>
+            <textarea id="a11y-mensagem" formControlName="mensagem" rows="5" maxlength="1000" required
+              [attr.aria-invalid]="contato.controls.mensagem.touched && contato.controls.mensagem.invalid"
+              [attr.aria-describedby]="contato.controls.mensagem.touched && contato.controls.mensagem.invalid ? 'a11y-mensagem-erro' : null"></textarea>
+            @if (contato.controls.mensagem.touched && contato.controls.mensagem.invalid) {
+              <span id="a11y-mensagem-erro" class="a11y-erro">Escreva sua dúvida em até 1.000 caracteres.</span>
+            }
+          </form>
+        }
+        <div class="a11y-acoes">
+          @if (!envioSimulado()) {
+            <button class="a11y-secundario" type="submit" form="a11y-contato">Enviar</button>
+          }
+          <button class="a11y-secundario" type="button" (click)="mostrar('ajuda', titulo)">Voltar à ajuda</button>
+        </div>
+      }
+      @default {
+        <div class="a11y-texto">
+          <strong>Tamanho do texto</strong>
+          <div class="a11y-tamanho" role="group" aria-label="Tamanho do texto">
+            <button class="a11y-icone" type="button" aria-label="Diminuir texto"
+              [attr.aria-disabled]="preferencias().tamanho === 100" (click)="redimensionar(-1)">−</button>
+            <span role="status" aria-label="Tamanho atual">{{ preferencias().tamanho }}%</span>
+            <button class="a11y-icone" type="button" aria-label="Aumentar texto"
+              [attr.aria-disabled]="preferencias().tamanho === 145" (click)="redimensionar(1)">+</button>
+          </div>
+        </div>
+
+        @for (ajuste of ajustes; track ajuste.chave) {
+          <button class="a11y-ajuste" type="button" role="switch"
+            [attr.aria-checked]="preferencias()[ajuste.chave]"
+            [attr.aria-labelledby]="'a11y-nome-' + ajuste.chave"
+            [attr.aria-describedby]="'a11y-descricao-' + ajuste.chave"
+            (click)="alternar(ajuste.chave)">
+            <span>
+              <strong [id]="'a11y-nome-' + ajuste.chave">{{ ajuste.rotulo }}</strong>
+              <small [id]="'a11y-descricao-' + ajuste.chave">{{ ajuste.descricao }}</small>
+            </span>
+            <span class="a11y-interruptor" aria-hidden="true"></span>
+          </button>
+        }
+
+        <div class="a11y-acoes">
+          <button class="a11y-secundario" type="button" (click)="abrirLibras(dialogo)">Libras</button>
+          <button class="a11y-secundario" type="button" (click)="mostrar('ajuda', titulo)">Central de ajuda</button>
+          <button class="a11y-restaurar" type="button" (click)="restaurar()">Restaurar padrões</button>
+        </div>
+      }
+    }
+  </div>
+</dialog>
+
+@if (librasAberta()) {
+  <app-libras-flutuante (fechar)="fecharLibras(atalho)" />
+}

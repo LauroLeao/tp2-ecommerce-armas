@@ -1,7 +1,7 @@
 <div class="page-heading">
   <div>
     <span class="eyebrow">Área administrativa</span>
-    <h1>Gerenciamento de clientes</h1>
+    <h1 data-libras-texto>Gerenciamento de clientes</h1>
     <p>Consulte os dados e acesse o histórico de pedidos de cada cliente.</p>
   </div>
   <button mat-stroked-button class="secondary-button" routerLink="/clientes/new">
@@ -78,21 +78,21 @@
         <th mat-header-cell *matHeaderCellDef>Ações</th>
         <td mat-cell *matCellDef="let cliente">
           <div class="row-actions">
-            <a mat-icon-button [routerLink]="['/pedidos']" [queryParams]="{ clienteId: cliente.id }"
+            <a class="row-action-button" [routerLink]="['/pedidos']" [queryParams]="{ clienteId: cliente.id }"
               [attr.aria-label]="'Ver pedidos de ' + cliente.nome" [title]="'Ver pedidos de ' + cliente.nome">
               <mat-icon svgIcon="inventory"></mat-icon>
             </a>
-            <button
-              mat-icon-button
+            <a
+              class="row-action-button"
               [routerLink]="['/clientes/edit', cliente.id]"
               [attr.aria-label]="'Editar ' + cliente.nome"
               [title]="'Editar ' + cliente.nome"
             >
               <mat-icon svgIcon="edit"></mat-icon>
-            </button>
+            </a>
             <button
-              mat-icon-button
-              class="danger-button"
+              type="button"
+              class="row-action-button row-action-danger"
               (click)="excluir(cliente.id)"
               [disabled]="excluindoId === cliente.id"
               [attr.aria-label]="'Excluir ' + cliente.nome"

@@ -31,16 +31,18 @@ public class PedidoService {
     private final ContaService contas;
     private final CatalogoLoja catalogo;
     private final ProdutoRepository produtos;
+    private final ClienteEnderecoService enderecos;
 
     @Inject
     EntityManager entityManager;
 
     public PedidoService(PedidoRepository pedidos, ContaService contas, CatalogoLoja catalogo,
-                         ProdutoRepository produtos) {
+                         ProdutoRepository produtos, ClienteEnderecoService enderecos) {
         this.pedidos = pedidos;
         this.contas = contas;
         this.catalogo = catalogo;
         this.produtos = produtos;
+        this.enderecos = enderecos;
     }
 
     @Transactional
@@ -85,8 +87,13 @@ public class PedidoService {
         pedido.checkoutReferencia = dados.referencia();
         pedido.entregaLoja = dados.entrega().name();
         if (dados.entrega() == LojaCheckoutDTO.Entrega.PADRAO) {
-            if (dados.endereco() == null) throw new CadastroException("Informe o endereço de entrega.", 400);
-            pedido.enderecoEntrega = dados.endereco().formatado();
+            if (dados.enderecoId() != null) {
+                pedido.enderecoEntrega = enderecos.paraEntrega(dados.enderecoId(), cliente.id);
+            } else if (dados.endereco() != null) {
+                pedido.enderecoEntrega = dados.endereco().formatado();
+            } else {
+                throw new CadastroException("Informe o endereço de entrega.", 400);
+            }
         }
         pedido.frete = BigDecimal.valueOf(dados.entrega().centavos(), 2);
         pedido.total = pedido.frete;

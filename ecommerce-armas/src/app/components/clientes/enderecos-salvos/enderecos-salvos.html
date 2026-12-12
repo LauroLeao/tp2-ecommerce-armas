@@ -1,0 +1,94 @@
+<section class="enderecos" aria-label="Endereços salvos">
+  <div class="enderecos-cabecalho">
+    <h3>Endereços salvos</h3>
+    <button class="endereco-primario" type="button" [disabled]="bloqueado() || editorAberto() || carregando() || falhaLista() || salvando()" (click)="abrirEditor()">
+      Cadastrar novo endereço
+    </button>
+  </div>
+  @if (carregando()) {
+    <p role="status">Carregando endereços…</p>
+  } @else if (falhaLista()) {
+    <p role="alert">Não foi possível carregar os endereços salvos.</p>
+    <button class="endereco-secundario" type="button" (click)="carregar()">Tentar novamente</button>
+  } @else if (enderecos().length) {
+    <fieldset class="endereco-lista" [disabled]="bloqueado() || salvando()" [attr.aria-label]="checkout() ? 'Escolha o endereço de entrega' : 'Endereços da conta'">
+      @for (endereco of enderecos(); track endereco.id) {
+        <ng-template #detalhes>
+          @if (endereco.principal && endereco.rotulo === 'Endereço do cadastro') {
+            <strong>Endereço principal</strong>
+          } @else {
+            <strong>{{ endereco.rotulo }}</strong>
+            @if (endereco.principal) { <small class="principal">Principal</small> }
+          }
+          <span class="endereco-linha">{{ endereco.logradouro }}, {{ endereco.numero }}{{ endereco.complemento ? ' · ' + endereco.complemento : '' }}</span>
+          <span class="endereco-linha">{{ endereco.bairro }} · {{ endereco.municipioNome }}/{{ endereco.estadoSigla }}{{ endereco.cep ? ' · CEP ' + endereco.cep : '' }}</span>
+        </ng-template>
+        <div class="endereco-item" [class.selecionado]="checkout() && usarSalvo() && selecionadoId() === endereco.id">
+          @if (checkout()) {
+            <label class="endereco-radio">
+              <input type="radio" name="endereco-entrega-salvo" [checked]="usarSalvo() && selecionadoId() === endereco.id"
+                (change)="selecionar(endereco.id)">
+              <span [ngTemplateOutlet]="detalhes"></span>
+            </label>
+          } @else {
+            <div [ngTemplateOutlet]="detalhes"></div>
+            <div class="endereco-acoes">
+              <button class="endereco-secundario" type="button" [disabled]="editorAberto()" (click)="abrirEditor(endereco)"
+                [attr.aria-label]="'Editar endereço ' + endereco.rotulo">Editar</button>
+              @if (!endereco.principal) {
+                <button class="endereco-secundario" type="button" [disabled]="editorAberto()"
+                  (click)="tornarPrincipal(endereco.id)" [attr.aria-label]="'Tornar principal ' + endereco.rotulo">Tornar principal</button>
+              }
+            </div>
+          }
+        </div>
+      }
+    </fieldset>
+  } @else {
+    <p>Você ainda não tem um endereço salvo.</p>
+  }
+
+  @if (editorAberto()) {
+    <form class="endereco-formulario" [formGroup]="form" (ngSubmit)="salvar()">
+      <fieldset [disabled]="salvando()" class="endereco-campos">
+        <label class="campo-largo">Nome do endereço <input formControlName="rotulo" maxlength="40" placeholder="Ex.: Casa ou Trabalho" required></label>
+        <div class="endereco-cep campo-largo">
+          <label>CEP (opcional) <input formControlName="cep" inputmode="numeric" autocomplete="postal-code" maxlength="9" placeholder="00000-000"></label>
+          <button class="endereco-secundario" type="button" (click)="consultarCep()" [disabled]="consultandoCep()">
+            {{ consultandoCep() ? 'Buscando…' : 'Buscar CEP' }}
+          </button>
+        </div>
+        <label class="campo-largo">Rua <input formControlName="logradouro" maxlength="120" autocomplete="address-line1" required></label>
+        <label>Número <input formControlName="numero" maxlength="20" required></label>
+        <label>Complemento (opcional) <input formControlName="complemento" maxlength="120" autocomplete="address-line2"></label>
+        <label class="campo-largo">Bairro <input formControlName="bairro" maxlength="100" required></label>
+        <label>Estado
+          <select formControlName="estadoSigla" (change)="trocarEstado()" required>
+            <option value="">Selecione o estado</option>
+            @for (estado of estados(); track estado.sigla) { <option [value]="estado.sigla">{{ estado.nome }}</option> }
+          </select>
+        </label>
+        <label>Município
+          <select formControlName="municipioCodigoIbge" required>
+            <option value="">{{ carregandoMunicipios() ? 'Carregando municípios…' : 'Selecione o município' }}</option>
+            @for (municipio of municipios(); track municipio.id) { <option [value]="municipio.id">{{ municipio.nome }}</option> }
+          </select>
+        </label>
+        @if (erroLocalidade()) {
+          <p class="endereco-erro campo-largo" role="alert">{{ erroLocalidade() }}</p>
+          @if (!estados().length) {
+            <button class="endereco-secundario" type="button" (click)="carregarEstados()">Recarregar estados</button>
+          }
+        }
+        <div class="endereco-acoes campo-largo">
+          <button class="endereco-secundario" type="button" (click)="fecharEditor()">Cancelar</button>
+          <button class="endereco-primario" type="submit" [disabled]="carregandoMunicipios() || consultandoCep()">
+            {{ salvando() ? 'Salvando…' : 'Salvar endereço' }}
+          </button>
+        </div>
+      </fieldset>
+    </form>
+  }
+  @if (erro()) { <p class="endereco-erro" role="alert">{{ erro() }}</p> }
+  @if (aviso()) { <p class="endereco-aviso" role="status">{{ aviso() }}</p> }
+</section>

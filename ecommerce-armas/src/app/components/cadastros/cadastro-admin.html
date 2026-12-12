@@ -1,7 +1,7 @@
 <header class="page-heading">
   <div>
     <span class="eyebrow">ÁREA ADMINISTRATIVA</span>
-    <h1>Gerenciamento de {{ titulo.toLowerCase() }}</h1>
+    <h1 data-libras-texto>Gerenciamento de {{ titulo.toLowerCase() }}</h1>
     <p>
       @if (tipo === 'categorias') { Organize os tipos de produtos exibidos no catálogo. }
       @else if (tipo === 'marcas') { Selecione uma marca para cadastrar e consultar seus modelos. }
@@ -53,11 +53,11 @@
               }
               <td>
                 <div class="row-actions">
-                  <button mat-icon-button type="button" (click)="selecionar(item)"
+                  <button class="row-action-button" type="button" (click)="selecionar(item)"
                     [attr.aria-label]="'Editar ' + item.nome" [title]="'Editar ' + item.nome">
                     <mat-icon svgIcon="edit"></mat-icon>
                   </button>
-                  <button mat-icon-button type="button" class="danger-button" (click)="excluir(item)"
+                  <button class="row-action-button row-action-danger" type="button" (click)="excluir(item)"
                     [disabled]="excluindoId === item.id"
                     [attr.aria-label]="'Excluir ' + item.nome" [title]="'Excluir ' + item.nome">
                     <mat-icon svgIcon="delete_outline"></mat-icon>
@@ -85,7 +85,7 @@
     <div class="panel-heading">
       <div>
         <span class="eyebrow">{{ editando ? 'EDIÇÃO' : 'NOVO CADASTRO' }}</span>
-        <h2 class="section-title">{{ editando ? 'Editar' : 'Cadastrar' }} {{ singular }}</h2>
+        <h2 data-libras-texto class="section-title">{{ editando ? 'Editar' : 'Cadastrar' }} {{ singular }}</h2>
       </div>
     </div>
     <form [formGroup]="formGroup" (ngSubmit)="salvar()" class="panel-body">
@@ -157,8 +157,8 @@
                   <td class="muted">#{{ modelo.id }}</td>
                   <td class="name">{{ modelo.nome }}</td>
                   <td><div class="row-actions">
-                    <button mat-icon-button type="button" (click)="selecionarModelo(modelo)" [attr.aria-label]="'Editar modelo ' + modelo.nome"><mat-icon svgIcon="edit"></mat-icon></button>
-                    <button mat-icon-button type="button" class="danger-button" (click)="excluirModelo(modelo)" [disabled]="excluindoModeloId === modelo.id" [attr.aria-label]="'Excluir modelo ' + modelo.nome"><mat-icon svgIcon="delete_outline"></mat-icon></button>
+                    <button class="row-action-button" type="button" (click)="selecionarModelo(modelo)" [attr.aria-label]="'Editar modelo ' + modelo.nome"><mat-icon svgIcon="edit"></mat-icon></button>
+                    <button class="row-action-button row-action-danger" type="button" (click)="excluirModelo(modelo)" [disabled]="excluindoModeloId === modelo.id" [attr.aria-label]="'Excluir modelo ' + modelo.nome"><mat-icon svgIcon="delete_outline"></mat-icon></button>
                   </div></td>
                 </tr>
               }

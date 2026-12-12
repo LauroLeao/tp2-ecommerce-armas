@@ -8,19 +8,19 @@ import com.ecommerce.exception.ResourceNotFoundException;
 import com.ecommerce.model.Cliente;
 import com.ecommerce.model.ClienteFoto;
 import com.ecommerce.model.ProdutoImagem;
-import com.ecommerce.model.Estado;
 import com.ecommerce.model.Municipio;
 import com.ecommerce.model.Pedido;
 import com.ecommerce.model.Usuario;
 import com.ecommerce.exception.CadastroException;
 import com.ecommerce.repository.ClienteRepository;
-import com.ecommerce.repository.EstadoRepository;
-import com.ecommerce.repository.MunicipioRepository;
+import com.ecommerce.service.ClienteEnderecoService;
+import com.ecommerce.service.LocalidadeCadastroService;
 import com.ecommerce.service.ClienteService;
 import com.ecommerce.service.ProdutoImagemValidator;
 import com.ecommerce.service.storage.ArquivoStorageService;
 import com.ecommerce.service.identity.ContaService;
 import jakarta.enterprise.context.ApplicationScoped;
+import jakarta.persistence.LockModeType;
 import jakarta.transaction.Transactional;
 
 import java.util.List;
@@ -30,17 +30,18 @@ import java.util.Locale;
 public class ClienteServiceImpl implements ClienteService {
 
     private final ClienteRepository repository;
-    private final EstadoRepository estadoRepository;
-    private final MunicipioRepository municipioRepository;
+    private final LocalidadeCadastroService localidades;
+    private final ClienteEnderecoService enderecos;
     private final ProdutoImagemValidator imagemValidator;
     private final ArquivoStorageService arquivos;
     private final ContaService contas;
 
-    public ClienteServiceImpl(ClienteRepository repository, EstadoRepository estadoRepository,
-            MunicipioRepository municipioRepository, ProdutoImagemValidator imagemValidator, ArquivoStorageService arquivos, ContaService contas) {
+    public ClienteServiceImpl(ClienteRepository repository, LocalidadeCadastroService localidades,
+            ClienteEnderecoService enderecos, ProdutoImagemValidator imagemValidator,
+            ArquivoStorageService arquivos, ContaService contas) {
         this.repository = repository;
-        this.estadoRepository = estadoRepository;
-        this.municipioRepository = municipioRepository;
+        this.localidades = localidades;
+        this.enderecos = enderecos;
         this.imagemValidator = imagemValidator;
         this.arquivos = arquivos;
         this.contas = contas;
@@ -85,14 +86,17 @@ public class ClienteServiceImpl implements ClienteService {
         preencher(cliente, dados);
         repository.persist(cliente);
         confirmarAlteracoes();
+        enderecos.sincronizarPrincipal(cliente);
         return ClienteResponseDTO.from(cliente);
     }
 
     @Override
     @Transactional
     public ClienteResponseDTO editar(Long id, ClienteRequestDTO dados) {
-        Cliente cliente = encontrarCliente(id);
+        Cliente cliente = repository.findByIdOptional(id, LockModeType.PESSIMISTIC_WRITE)
+                .orElseThrow(() -> new ResourceNotFoundException("Cliente nao encontrado"));
         preencher(cliente, dados);
+        enderecos.sincronizarPrincipal(cliente);
         Usuario conta = Usuario.find("cliente.id", id).firstResult();
         contas.atualizarEmail(conta, cliente.email);
         confirmarAlteracoes();
@@ -136,7 +140,8 @@ public class ClienteServiceImpl implements ClienteService {
             throw new ClienteFormException("cpf", "Este CPF ja esta cadastrado.", 409);
         }
 
-        Municipio municipio = obterMunicipio(dados);
+        Municipio municipio = localidades.obterMunicipio(dados.municipioCodigoIbge(), dados.municipioNome(),
+                dados.estadoSigla(), dados.estadoNome());
         cliente.nome = dados.nome().trim();
         cliente.email = email;
         cliente.telefone = telefone;
@@ -160,30 +165,6 @@ public class ClienteServiceImpl implements ClienteService {
             }
             cliente.foto = foto;
         }
-    }
-
-    private Municipio obterMunicipio(ClienteRequestDTO dados) {
-        Municipio existente = municipioRepository.find("codigoIbge", dados.municipioCodigoIbge()).firstResult();
-        if (existente != null) {
-            if (!existente.estado.sigla.equals(dados.estadoSigla())) {
-                throw new ClienteFormException("municipioNome", "O municipio nao pertence a UF informada.", 400);
-            }
-            return existente;
-        }
-
-        Estado estado = estadoRepository.find("sigla", dados.estadoSigla()).firstResult();
-        if (estado == null) {
-            estado = new Estado();
-            estado.sigla = dados.estadoSigla();
-            estado.nome = dados.estadoNome().trim();
-            estadoRepository.persist(estado);
-        }
-        Municipio municipio = new Municipio();
-        municipio.codigoIbge = dados.municipioCodigoIbge();
-        municipio.nome = dados.municipioNome().trim();
-        municipio.estado = estado;
-        municipioRepository.persist(municipio);
-        return municipio;
     }
 
     private void confirmarAlteracoes() {

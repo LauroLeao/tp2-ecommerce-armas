@@ -8,10 +8,11 @@ import { EnderecoLoja, EntregaLoja } from '../../../models/loja.model';
 import { AuthService } from '../../../services/auth.service';
 import { CepService } from '../../../services/cep.service';
 import { LojaService } from '../../../services/loja.service';
+import { EnderecosSalvos } from '../../clientes/enderecos-salvos/enderecos-salvos';
 
 @Component({
   selector: 'app-loja-finalizar',
-  imports: [CurrencyPipe, ReactiveFormsModule, RouterLink],
+  imports: [CurrencyPipe, ReactiveFormsModule, RouterLink, EnderecosSalvos],
   templateUrl: './loja-finalizar.html',
 })
 export class LojaFinalizar {
@@ -28,6 +29,9 @@ export class LojaFinalizar {
   readonly consultaCep = signal('');
   readonly consultando = signal(false);
   readonly aceito = signal(false);
+  readonly enderecoId = signal<number | null>(null);
+  readonly enderecoAvulso = signal(false);
+  readonly editorEnderecoAberto = signal(false);
   private ultimaTentativa?: { chave: string; referencia: string };
 
   readonly endereco = this.fb.nonNullable.group({
@@ -68,6 +72,18 @@ export class LojaFinalizar {
 
   selecionarEntrega(valor: EntregaLoja): void {
     this.loja.entrega.set(valor);
+    this.editorEnderecoAberto.set(false);
+  }
+
+  selecionarEnderecoSalvo(id: number): void {
+    this.enderecoId.set(id);
+    this.enderecoAvulso.set(false);
+    this.erro.set('');
+  }
+
+  usarEnderecoAvulso(): void {
+    this.enderecoAvulso.set(true);
+    this.erro.set('');
   }
 
   consultarCep(): void {
@@ -102,7 +118,8 @@ export class LojaFinalizar {
   }
 
   confirmar(): void {
-    if (this.enviando() || !this.loja.prontoParaComprar() || this.auth.usuario()?.perfil !== 'CLIENTE') return;
+    if (this.enviando() || this.editorEnderecoAberto() || !this.loja.prontoParaComprar()
+        || this.auth.usuario()?.perfil !== 'CLIENTE') return;
     this.erro.set('');
     if (!this.aceito()) {
       this.erro.set('Confirme que você está realizando uma compra simulada.');
@@ -110,7 +127,12 @@ export class LojaFinalizar {
     }
     const entrega = this.loja.entrega();
     let endereco: EnderecoLoja | null = null;
-    if (entrega === 'PADRAO') {
+    const enderecoId = entrega === 'PADRAO' && !this.enderecoAvulso() ? this.enderecoId() : null;
+    if (entrega === 'PADRAO' && enderecoId === null) {
+      if (!this.enderecoAvulso()) {
+        this.erro.set('Escolha um endereço salvo ou informe um endereço para esta compra.');
+        return;
+      }
       if (this.endereco.invalid) {
         this.endereco.markAllAsTouched();
         this.erro.set('Confira os campos obrigatórios do endereço.');
@@ -120,7 +142,7 @@ export class LojaFinalizar {
       endereco = { ...dados, cep: dados.cep.replace(/\D/g, '') || null };
     }
     const dados = {
-      endereco, entrega,
+      endereco, enderecoId, entrega,
       totalCentavos: this.loja.subtotal() + this.loja.frete(),
       itens: this.loja.linhas().map(({ codigo, quantidade }) => ({ codigo, quantidade })),
     };

@@ -7,7 +7,7 @@
 <header class="page-heading">
   <div>
     <span class="eyebrow">INVENTÁRIO DA LOJA</span>
-    <h1>{{ editando ? 'Editar produto' : 'Cadastro de produto' }}</h1>
+    <h1 data-libras-texto>{{ editando ? 'Editar produto' : 'Cadastro de produto' }}</h1>
     <p>
       {{
         editando
@@ -22,7 +22,7 @@
   <div class="form-layout">
     <section class="panel product-fields" aria-labelledby="informacoes-produto">
       <div class="panel-heading">
-        <h2 id="informacoes-produto" class="section-title">Informações gerais</h2>
+        <h2 data-libras-texto id="informacoes-produto" class="section-title">Informações gerais</h2>
         <span class="required-note">* Campos obrigatórios</span>
       </div>
       <div class="panel-body">
@@ -212,7 +212,7 @@
 
     <aside class="panel product-preview" aria-labelledby="preview-produto">
       <div class="panel-heading">
-        <h2 id="preview-produto" class="section-title">Pré-visualização do produto</h2>
+        <h2 data-libras-texto id="preview-produto" class="section-title">Pré-visualização do produto</h2>
       </div>
       <div class="panel-body">
         <div class="preview-placeholder">

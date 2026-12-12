@@ -29,7 +29,8 @@
 .loja-entregas label:has(input:checked) { border-color: var(--shop-accent); }
 .loja-entregas small { display: block; color: var(--shop-muted); }
 .loja-entregas input, .loja-aceite input { accent-color: var(--shop-cta); width: 17px; height: 17px; }
-.loja-endereco { margin-top: 17px; }
+.loja-endereco, .loja-enderecos-salvos { margin-top: 17px; }
+.loja-enderecos-salvos > button { margin-top: 12px; }
 .loja-endereco label { display: grid; gap: 5px; min-width: 0; font-size: .88rem; font-weight: 650; }
 .loja-endereco input, .loja-endereco select { width: 100%; min-height: 42px; min-width: 0; border: 1px solid var(--shop-border); border-radius: 7px; padding: 8px; background: var(--shop-bg); color: var(--shop-ink); }
 .loja-endereco input.ng-touched.ng-invalid, .loja-endereco select.ng-touched.ng-invalid { border-color: var(--shop-accent); }

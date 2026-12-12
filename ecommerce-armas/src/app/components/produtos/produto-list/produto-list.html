@@ -1,7 +1,7 @@
 <header class="page-heading">
   <div>
     <span class="eyebrow">ESTOQUE &amp; CATÁLOGO</span>
-    <h1>Gerenciamento de produtos</h1>
+    <h1 data-libras-texto>Gerenciamento de produtos</h1>
     <p>Organize os produtos, acompanhe o estoque e mantenha seu catálogo atualizado.</p>
   </div>
   <a mat-flat-button class="primary-button" routerLink="/produtos/new"
@@ -40,7 +40,7 @@
 
 <section class="panel" aria-label="Lista de produtos" [attr.aria-busy]="carregando">
   <div class="panel-heading">
-    <h2>Todos os produtos</h2>
+    <h2 data-libras-texto>Todos os produtos</h2>
     <span class="list-count">{{ totalItems }} {{ totalItems === 1 ? 'produto' : 'produtos' }}</span>
   </div>
   <div class="table-toolbar">
@@ -169,11 +169,11 @@
                 [attr.aria-label]="'Exibir ' + obj.nome + ' na loja'"
                 [title]="!obj.elegivelLoja ? 'Somente no administrativo' : obj.publicadoLoja ? 'Ocultar da loja' : 'Publicar na loja'"
                 [disabled]="!obj.elegivelLoja || !!alterandoPublicacaoId"></button>
-              <a class="produto-acao-icone produto-acao-editar"
+              <a class="row-action-button produto-acao-editar"
                 [routerLink]="['/produtos/edit', obj.id]"
                 [attr.aria-label]="'Editar ' + obj.nome"
                 title="Editar produto"><mat-icon svgIcon="edit"></mat-icon></a>
-              <button type="button" class="produto-acao-icone produto-acao-excluir"
+              <button type="button" class="row-action-button row-action-danger produto-acao-excluir"
                 (click)="excluir(obj)"
                 [disabled]="!!excluindoId"
                 [attr.aria-label]="'Excluir ' + obj.nome"

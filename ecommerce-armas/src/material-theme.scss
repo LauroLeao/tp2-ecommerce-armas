@@ -26,7 +26,7 @@ html {
   color-scheme: dark;
 }
 
-html[data-theme='claro'] {
+html[data-theme='claro']:not([data-a11y-contraste]) {
   @include mat.theme(
     (
       color: (

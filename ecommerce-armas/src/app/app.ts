@@ -7,11 +7,12 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule, MatIconRegistry } from '@angular/material/icon';
 import { DomSanitizer } from '@angular/platform-browser';
 import { ARSENAL_ICONS } from './icons';
+import { Acessibilidade } from './components/acessibilidade/acessibilidade';
 import { AuthService } from './services/auth.service';
 import { TemaService } from './services/tema.service';
 
 @Component({
-  imports: [RouterOutlet, RouterLink, RouterLinkActive, MatButtonModule, MatIconModule],
+  imports: [RouterOutlet, RouterLink, RouterLinkActive, MatButtonModule, MatIconModule, Acessibilidade],
   selector: 'app-root',
   styleUrl: './app.css',
   templateUrl: './app.html',

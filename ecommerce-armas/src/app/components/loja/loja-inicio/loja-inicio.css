@@ -67,7 +67,7 @@
 .loja-migalhas { display: flex; flex-wrap: wrap; gap: 9px; font-size: .8rem; color: var(--shop-muted); margin-bottom: 14px; }
 .loja-migalhas a:hover, .loja-voltar:hover { text-decoration: underline; }
 .loja-titulo { margin: 0 0 21px; }
-.loja-titulo h1, .loja-titulo h2 { margin: 0; font-size: clamp(1.9rem, 4vw, 3.1rem); line-height: 1.1; letter-spacing: -.035em; }
+.loja-titulo h1, .loja-titulo h2 { margin: 0; font-size: clamp(1.9rem, calc(4vw * var(--a11y-escala, 1)), 3.1rem); line-height: 1.1; letter-spacing: -.035em; }
 .loja-titulo p { color: var(--shop-muted); margin: 8px 0 0; }
 .loja-mensagem { border: 1px solid var(--shop-border); border-radius: 12px; background: var(--shop-surface); padding: 24px; color: var(--shop-muted); }
 .loja-mensagem h2 { color: var(--shop-ink); margin: 0 0 15px; }

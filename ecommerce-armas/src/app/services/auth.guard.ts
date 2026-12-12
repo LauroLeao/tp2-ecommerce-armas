@@ -19,9 +19,17 @@ export const exigirPerfil = (perfil?: Sessao['perfil']): CanActivateFn => () => 
   return auth.carregar().pipe(map((sessao) => permitir(sessao, perfil, router)));
 };
 
-export const redirecionarPainel: CanActivateFn = () => {
+export function destinoAposAcesso(perfil: Sessao['perfil'], retornarCompra = false): string {
+  if (perfil === 'ADMIN') return '/painel';
+  return retornarCompra ? '/finalizar-compra' : '/';
+}
+
+export const redirecionarUsuarioAutenticado: CanActivateFn = (rota) => {
   if (!isPlatformBrowser(inject(PLATFORM_ID))) return true;
   const auth = inject(AuthService);
   const router = inject(Router);
-  return auth.carregar().pipe(map((usuario) => usuario ? router.createUrlTree(['/painel']) : true));
+  const retornarCompra = rota.queryParamMap.get('retorno') === 'finalizar-compra';
+  return auth.carregar().pipe(map(usuario =>
+    usuario ? router.createUrlTree([destinoAposAcesso(usuario.perfil, retornarCompra)]) : true,
+  ));
 };

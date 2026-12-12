@@ -1,7 +1,6 @@
 .loja-site .loja-banner { color: #fff5f5; background: radial-gradient(ellipse at 79% 65%, #80354a, #451925 44%, transparent 78%), #241519; overflow: hidden; }
-.loja-banner-inner { min-height: clamp(240px, 26vw, 370px); display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, .8fr); align-items: center; gap: 25px; }
-.loja-banner h1 { font-size: clamp(2.5rem, 6.3vw, 6rem); line-height: .98; letter-spacing: -.045em; font-weight: 800; margin: 10px 0 22px; max-width: 600px; }
-.loja-subtitulo { color: #ffa6ad; font-size: .78rem; text-transform: uppercase; letter-spacing: .18em; font-weight: 750; margin: 0; }
+.loja-banner-inner { min-height: clamp(240px, 26vw, 370px); display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, .8fr); align-items: center; gap: 25px; padding-block: clamp(24px, 3vw, 48px); }
+.loja-banner h1 { font-size: clamp(2.5rem, calc(6.3vw * var(--a11y-escala, 1)), 6rem); line-height: .98; letter-spacing: -.045em; font-weight: 800; margin: 0 0 24px; max-width: 600px; }
 .loja-banner img { display: block; width: 100%; height: clamp(220px, 25vw, 330px); object-fit: contain; filter: drop-shadow(0 22px 25px #13060ab8); }
 .loja-catalogo-grid { display: grid; grid-template-columns: minmax(170px, 215px) minmax(0, 1fr); gap: 24px; align-items: start; }
 .loja-filtros { background: var(--shop-surface); border: 1px solid var(--shop-border); border-radius: 11px; }
@@ -23,17 +22,17 @@
 .loja-produto-foto:hover img { transform: scale(1.05); }
 .loja-produto-info { display: flex; flex: 1; flex-direction: column; align-items: flex-start; padding: clamp(11px, 1.65vw, 18px); gap: 7px; }
 .loja-categoria { color: var(--shop-accent); text-transform: uppercase; font-size: .68rem; letter-spacing: .08em; font-weight: 750; }
-.loja-produto-info h3 { margin: 0; font-weight: 750; line-height: 1.3; font-size: clamp(.93rem, 1.5vw, 1.18rem); }
+.loja-produto-info h3 { margin: 0; font-weight: 750; line-height: 1.3; font-size: clamp(.93rem, calc(1.5vw * var(--a11y-escala, 1)), 1.18rem); }
 .loja-produto-info h3 a:hover { text-decoration: underline; }
 .loja-produto-info .loja-botao { width: 100%; margin-top: auto; font-size: .86rem; padding-inline: 7px; }
-.loja-preco { font-size: clamp(1.2rem, 2.5vw, 2rem); line-height: 1.25; letter-spacing: -.025em; }
+.loja-preco { font-size: clamp(1.2rem, calc(2.5vw * var(--a11y-escala, 1)), 2rem); line-height: 1.25; letter-spacing: -.025em; }
 .loja-ficha { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr); gap: clamp(20px, 4vw, 52px); }
 .loja-ficha-imagem { height: clamp(260px, 38vw, 470px); padding: clamp(16px, 3vw, 40px); border-radius: 13px; }
 .loja-galeria { display: flex; gap: 9px; padding-block: 10px; }
 .loja-galeria button { background: var(--shop-surface); border: 1px solid var(--shop-border); border-radius: 8px; width: 75px; height: 68px; cursor: pointer; }
 .loja-galeria button[aria-pressed="true"] { border-color: var(--shop-accent); }
 .loja-galeria img { width: 100%; height: 100%; object-fit: contain; }
-.loja-ficha-info h1 { font-size: clamp(2rem, 4vw, 3.6rem); line-height: 1.06; margin: 8px 0 10px; letter-spacing: -.04em; }
+.loja-ficha-info h1 { font-size: clamp(2rem, calc(4vw * var(--a11y-escala, 1)), 3.6rem); line-height: 1.06; margin: 8px 0 10px; letter-spacing: -.04em; }
 .loja-ficha-info p { color: var(--shop-muted); line-height: 1.55; }
 .loja-ficha-info .loja-disponibilidade { font-size: .87rem; font-weight: 750; color: var(--success-text); }
 .loja-ficha-info .esgotado { color: var(--shop-accent); }
@@ -53,7 +52,7 @@
   .loja-filtros nav { display: flex; flex-wrap: wrap; }
   .loja-filtros a { min-height: 36px; padding: 8px; }
   .loja-banner-inner { min-height: 220px; gap: 6px; }
-  .loja-banner h1 { font-size: clamp(1.75rem, 7.4vw, 3.4rem); }
+  .loja-banner h1 { font-size: clamp(1.75rem, calc(7.4vw * var(--a11y-escala, 1)), 3.4rem); }
   .loja-banner img { height: 180px; }
   .loja-banner .loja-botao { font-size: .79rem; padding-inline: 10px; gap: 6px; }
   .loja-produtos { gap: 9px; }

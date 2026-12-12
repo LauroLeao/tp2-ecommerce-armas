@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <title>Avatar do VLibras</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      background: #17171b;
+      color: #f5f2f3;
+      font: .875rem/1.5 'Segoe UI', Arial, sans-serif;
+    }
+    body { margin: 0; padding: 1rem; }
+    a { color: inherit; }
+    #trecho {
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 1px;
+      height: 1px;
+      margin: 0;
+      overflow: hidden;
+      clip-path: inset(50%);
+    }
+  </style>
+  <script src="https://vlibras.gov.br/app/vlibras-plugin.js" defer></script>
+  <script src="libras-ponte.js" defer></script>
+</head>
+<body>
+  <p id="estado">Carregando o avatar do VLibras…</p>
+  <p id="trecho" aria-hidden="true"></p>
+</body>
+</html>

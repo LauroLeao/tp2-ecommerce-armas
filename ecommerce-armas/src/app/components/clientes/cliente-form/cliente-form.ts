@@ -11,11 +11,14 @@ import { MatAutocompleteModule } from '@angular/material/autocomplete';
 import { ClienteService } from '../../../services/cliente.service';
 import { Subscription } from 'rxjs';
 import { Cliente, ClienteRequest } from '../../../models/cliente.model';
+import { EnderecoCliente } from '../../../models/endereco-cliente.model';
+import { EnderecosSalvos } from '../enderecos-salvos/enderecos-salvos';
 import { CepService } from '../../../services/cep.service';
 import { cpfValidator } from '../../../models/cpf.validator';
 import { EstadoIbge, MunicipioIbge } from '../../../models/localidade.model';
 import { LocalidadeService } from '../../../services/localidade.service';
 import { AuthService } from '../../../services/auth.service';
+import { destinoAposAcesso } from '../../../services/auth.guard';
 
 @Component({
   standalone: true,
@@ -27,6 +30,7 @@ import { AuthService } from '../../../services/auth.service';
     MatButtonModule,
     MatIconModule,
     MatAutocompleteModule,
+    EnderecosSalvos,
   ],
   selector: 'app-cliente-form',
   styleUrl: './cliente-form.css',
@@ -149,8 +153,10 @@ export class ClienteForm implements OnInit, OnDestroy {
       this.municipioBusca.setValue({ id: Number(cliente.municipioCodigoIbge), nome: cliente.municipioNome }, { emitEvent: false });
     }
     this.municipioBusca.disable({ emitEvent: false });
-    this.carregarEstados();
-    if (cliente?.estadoSigla) this.carregarMunicipios(cliente.estadoSigla);
+    if (!this.modoPerfil) {
+      this.carregarEstados();
+      if (cliente?.estadoSigla) this.carregarMunicipios(cliente.estadoSigla);
+    }
 
     this.alteracaoCep = this.formGroup.get('cep')?.valueChanges.subscribe(() => {
       this.consultaCep?.unsubscribe();
@@ -242,6 +248,22 @@ export class ClienteForm implements OnInit, OnDestroy {
     this.removerFoto = true;
     this.erroFoto.set('');
     this.carregandoFoto.set(false);
+  }
+
+  atualizarEnderecoPrincipal(endereco: EnderecoCliente): void {
+    this.formGroup.patchValue({
+      cep: endereco.cep ?? '',
+      logradouro: endereco.logradouro,
+      numero: endereco.numero,
+      complemento: endereco.complemento ?? '',
+      bairro: endereco.bairro,
+      municipioNome: endereco.municipioNome,
+      municipioCodigoIbge: endereco.municipioCodigoIbge,
+      estadoSigla: endereco.estadoSigla,
+      estadoNome: endereco.estadoNome,
+    }, { emitEvent: false });
+    this.estadoBusca.setValue({ id: 0, sigla: endereco.estadoSigla, nome: endereco.estadoNome }, { emitEvent: false });
+    this.municipioBusca.setValue({ id: Number(endereco.municipioCodigoIbge), nome: endereco.municipioNome }, { emitEvent: false });
   }
 
   exibirEstado(valor: EstadoIbge | string | null): string {
@@ -415,7 +437,7 @@ export class ClienteForm implements OnInit, OnDestroy {
           this.auth.entrar(cliente.email, senha ?? '').subscribe({
             next: usuario => {
               if (!usuario) { void irParaLogin(); return; }
-              void this.router.navigate([retorno === 'finalizar-compra' ? '/finalizar-compra' : '/painel']);
+              void this.router.navigate([destinoAposAcesso(usuario.perfil, retorno === 'finalizar-compra')]);
             },
             error: irParaLogin,
           });

@@ -2,7 +2,7 @@
 .dashboard-card { display: flex; flex-direction: column; gap: 10px; padding: 23px; color: var(--text-main); text-decoration: none; background: var(--panel-gradient); transition: transform .16s, border-color .16s; }
 a.dashboard-card:hover { transform: translateY(-2px); border-color: var(--red-dark); }
 .dashboard-card span { color: var(--text-muted); }
-.dashboard-card strong { font-size: 34px; line-height: 1; }
+.dashboard-card strong { font-size: 2.125rem; line-height: 1; }
 .dashboard-card small { color: var(--red-text); }
 .dashboard-section { overflow: hidden; }
 .dashboard-links { display: flex; flex-wrap: wrap; gap: 12px; padding: 23px; }

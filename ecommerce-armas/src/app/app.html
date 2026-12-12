@@ -1,4 +1,6 @@
-<a class="skip-link" href="#conteudo">Ir para o conteúdo</a>
+@if (!lojaAtiva()) {
+  <a class="skip-link" href="#conteudo">Ir para o conteúdo</a>
+}
 @if (lojaAtiva()) {
   <router-outlet />
 } @else if (auth.usuario(); as usuario) {
@@ -28,14 +30,14 @@
     </a>
     <div class="sidebar-content">
       <span class="nav-label">INÍCIO</span>
-      <nav aria-label="Início">
+      <nav aria-label="Início" data-libras-texto>
         <a routerLink="/painel" routerLinkActive="active-link" ariaCurrentWhenActive="page" (click)="fecharMenu()">
           <mat-icon svgIcon="dashboard"></mat-icon><span>Painel inicial</span><mat-icon class="nav-chevron" svgIcon="chevron_right"></mat-icon>
         </a>
       </nav>
       @if (usuario.perfil === 'ADMIN') {
       <span class="nav-label">CATÁLOGO</span>
-      <nav aria-label="Navegação principal">
+      <nav aria-label="Navegação principal" data-libras-texto>
         <a
           routerLink="/produtos"
           routerLinkActive="active-link"
@@ -53,7 +55,7 @@
         </a>
       </nav>
       <span class="nav-label nav-label-spaced">VENDAS E RELACIONAMENTO</span>
-      <nav aria-label="Vendas e relacionamento">
+      <nav aria-label="Vendas e relacionamento" data-libras-texto>
         <a routerLink="/pedidos" routerLinkActive="active-link" ariaCurrentWhenActive="page" (click)="fecharMenu()">
           <mat-icon svgIcon="inventory"></mat-icon><span>Pedidos</span><mat-icon class="nav-chevron" svgIcon="chevron_right"></mat-icon>
         </a>
@@ -62,14 +64,14 @@
         </a>
       </nav>
       <span class="nav-label nav-label-spaced">PARCEIROS</span>
-      <nav aria-label="Parceiros da loja">
+      <nav aria-label="Parceiros da loja" data-libras-texto>
         <a routerLink="/fornecedores" routerLinkActive="active-link" ariaCurrentWhenActive="page" (click)="fecharMenu()">
           <mat-icon svgIcon="local_shipping"></mat-icon><span>Fornecedores</span><mat-icon class="nav-chevron" svgIcon="chevron_right"></mat-icon>
         </a>
       </nav>
       } @else {
         <span class="nav-label nav-label-spaced">MINHA CONTA</span>
-        <nav aria-label="Minha conta">
+        <nav aria-label="Minha conta" data-libras-texto>
           <a routerLink="/perfil" routerLinkActive="active-link" ariaCurrentWhenActive="page" (click)="fecharMenu()">
             <mat-icon svgIcon="person_outline"></mat-icon><span>Meu perfil</span><mat-icon class="nav-chevron" svgIcon="chevron_right"></mat-icon>
           </a>
@@ -107,7 +109,7 @@
           ><mat-icon svgIcon="admin_panel_settings"></mat-icon>{{ usuario.perfil === 'ADMIN' ? 'Área administrativa' : 'Área do cliente' }}</span
         >
       </div>
-      <nav class="topbar-nav" aria-label="Navegação rápida">
+      <nav class="topbar-nav" aria-label="Navegação rápida" data-libras-texto>
         <a routerLink="/painel" routerLinkActive="active" ariaCurrentWhenActive="page">Painel</a>
         <a routerLink="/" [routerLinkActiveOptions]="{ exact: true }" routerLinkActive="active">Loja</a>
         @if (usuario.perfil === 'ADMIN') {
@@ -151,3 +153,4 @@
     <main id="conteudo" class="public-content" tabindex="-1"><router-outlet /></main>
   </div>
 }
+<app-acessibilidade />
