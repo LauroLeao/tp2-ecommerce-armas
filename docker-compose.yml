@@ -46,6 +46,12 @@ services:
       retries: 15
     restart: unless-stopped
 
+  mailpit:
+    image: axllent/mailpit:v1.34.1
+    ports:
+      - "127.0.0.1:8025:8025"
+    restart: unless-stopped
+
   keycloak:
     image: quay.io/keycloak/keycloak:26.8.2
     container_name: armas-keycloak
@@ -61,6 +67,15 @@ services:
       KC_BOOTSTRAP_ADMIN_USERNAME: ${ARSENAL_KC_ADMIN_USERNAME:-keycloak-admin}
       KC_BOOTSTRAP_ADMIN_PASSWORD: ${ARSENAL_KC_ADMIN_PASSWORD:?Configure o .env da raiz}
       KC_HOSTNAME: http://127.0.0.1:8180
+      ARSENAL_RECOVERY_LOGIN_URL: ${ARSENAL_RECOVERY_LOGIN_URL:-http://localhost:4200/login}
+      ARSENAL_SMTP_HOST: ${ARSENAL_SMTP_HOST:-mailpit}
+      ARSENAL_SMTP_PORT: ${ARSENAL_SMTP_PORT:-1025}
+      ARSENAL_SMTP_FROM: ${ARSENAL_SMTP_FROM:-contas@arsenal.test}
+      ARSENAL_SMTP_AUTH: ${ARSENAL_SMTP_AUTH:-false}
+      ARSENAL_SMTP_USER: ${ARSENAL_SMTP_USER:-}
+      ARSENAL_SMTP_PASSWORD: ${ARSENAL_SMTP_PASSWORD:-}
+      ARSENAL_SMTP_STARTTLS: ${ARSENAL_SMTP_STARTTLS:-false}
+      ARSENAL_SMTP_SSL: ${ARSENAL_SMTP_SSL:-false}
       KC_HEALTH_ENABLED: "true"
       ARSENAL_KC_CLIENT_SECRET: ${ARSENAL_KC_CLIENT_SECRET:?Configure o .env da raiz}
       ARSENAL_KC_PROVISION_SECRET: ${ARSENAL_KC_PROVISION_SECRET:?Configure o .env da raiz}
@@ -68,6 +83,7 @@ services:
       - "127.0.0.1:8180:8080"
     volumes:
       - ./armas-api/src/main/resources/keycloak/arsenal-realm.json:/opt/keycloak/data/import/arsenal-realm.json:ro
+      - ./deploy/scripts/configurar-recuperacao.sh:/opt/keycloak/conf/configurar-recuperacao.sh:ro
     restart: unless-stopped
 
 volumes:

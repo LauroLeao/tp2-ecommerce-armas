@@ -1,0 +1,6 @@
+# Use só para abrir a caixa de entrada de teste na própria máquina.
+services:
+  mailpit:
+    networks: [edge, private]
+    ports:
+      - "127.0.0.1:8026:8025"

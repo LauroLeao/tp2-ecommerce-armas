@@ -4,6 +4,7 @@ import com.ecommerce.dto.CadastroContaDTO;
 import com.ecommerce.dto.ClienteRequestDTO;
 import com.ecommerce.dto.ClienteResponseDTO;
 import com.ecommerce.dto.LoginRequestDTO;
+import com.ecommerce.dto.RecuperacaoSenhaDTO;
 import com.ecommerce.dto.SessaoDTO;
 import com.ecommerce.exception.CadastroException;
 import com.ecommerce.model.Cliente;
@@ -12,11 +13,13 @@ import com.ecommerce.security.CookieOidcAuthenticationMechanism;
 import com.ecommerce.service.ClienteService;
 import com.ecommerce.service.identity.ContaService;
 import com.ecommerce.service.identity.IdentityProvider;
+import com.ecommerce.service.identity.RecuperacaoSenhaService;
 import jakarta.annotation.security.PermitAll;
 import jakarta.annotation.security.RolesAllowed;
 import jakarta.inject.Inject;
 import jakarta.transaction.Transactional;
 import jakarta.validation.Valid;
+import jakarta.validation.constraints.NotNull;
 import jakarta.ws.rs.*;
 import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.Response;
@@ -32,6 +35,7 @@ public class AuthResource {
     @Inject ClienteService clientes;
     @Inject ContaService contas;
     @Inject IdentityProvider provedor;
+    @Inject RecuperacaoSenhaService recuperacao;
     @ConfigProperty(name = "arsenal.auth.cookie-secure") boolean cookieSeguro;
 
     @POST
@@ -58,6 +62,14 @@ public class AuthResource {
     @PermitAll
     public Response login(@Valid LoginRequestDTO dados) {
         return cookies(provedor.entrar(normalizar(dados.email()), dados.senha()));
+    }
+
+    @POST
+    @Path("/recuperar-senha")
+    @PermitAll
+    public Response recuperarSenha(@NotNull @Valid RecuperacaoSenhaDTO dados) {
+        recuperacao.solicitar(normalizar(dados.email()));
+        return Response.accepted().header("Cache-Control", "no-store").build();
     }
 
     @POST

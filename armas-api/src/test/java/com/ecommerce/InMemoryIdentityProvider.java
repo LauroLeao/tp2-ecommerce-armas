@@ -36,6 +36,8 @@ public class InMemoryIdentityProvider implements IdentityProvider {
         return usuarios.values().stream().filter(u -> u.email().equals(email)).findFirst()
                 .map(u -> new Conta(u.id(), Set.of(u.perfil())));
     }
+    @Override public void enviarRedefinicaoSenha(String email) {}
+
     @Override public String criar(String email, String senha, String nome, String perfil) {
         if (buscar(email).isPresent()) throw new CadastroException("Conta duplicada.", 409);
         String id = "teste-" + email;

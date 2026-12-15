@@ -1,0 +1,35 @@
+<div class="login-layout">
+  <section class="login-intro" aria-labelledby="recuperacao-titulo">
+    <img src="arsenal-mark.svg" width="66" height="78" alt="" />
+    <h1 data-libras-texto id="recuperacao-titulo">Redefinir senha</h1>
+    <div class="login-watermark" aria-hidden="true"><img src="arsenal-mark.svg" alt="" /></div>
+  </section>
+  <section class="panel login-panel" aria-label="Solicitar link de recuperação">
+    <div class="login-panel-content">
+      @if (!enviado()) {
+        <h2 data-libras-texto>Recuperar acesso</h2>
+        <p>Informe o e-mail da sua conta para receber um link de redefinição.</p>
+        @if (erro()) { <div class="feedback error" role="alert">{{ erro() }}</div> }
+        <form (submit)="$event.preventDefault(); solicitar()" [attr.aria-busy]="enviando()">
+          <mat-form-field appearance="outline">
+            <mat-label>E-mail</mat-label>
+            <input matInput type="email" [formControl]="email" autocomplete="email" maxlength="160" required />
+            @if (email.hasError('required')) { <mat-error>Informe seu e-mail.</mat-error> }
+            @else if (email.invalid) { <mat-error>Informe um e-mail válido.</mat-error> }
+          </mat-form-field>
+          <button mat-flat-button class="primary-button login-submit" type="submit" [disabled]="enviando()">
+            {{ enviando() ? 'Solicitando…' : 'Enviar link' }}
+          </button>
+        </form>
+      }
+      <div role="status">
+        @if (enviado()) {
+          <h2>Confira seu e-mail</h2>
+          <p>Se o e-mail estiver cadastrado, você receberá um link para redefinir a senha. Confira também a pasta de spam.</p>
+        }
+      </div>
+      <a mat-stroked-button class="secondary-button login-register login-voltar" routerLink="/login"
+        [queryParams]="retornarCompra ? { retorno: 'finalizar-compra' } : {}">Voltar para o login</a>
+    </div>
+  </section>
+</div>

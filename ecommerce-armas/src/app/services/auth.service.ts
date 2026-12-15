@@ -37,6 +37,10 @@ export class AuthService {
     }).pipe(switchMap(() => this.carregar()));
   }
 
+  solicitarRedefinicao(email: string): Observable<void> {
+    return this.http.post<void>(`${this.api}/recuperar-senha`, { email });
+  }
+
   renovarSessao(): Observable<void> {
     // Requisições concorrentes compartilham uma única renovação do cookie.
     if (!this.renovacao) {

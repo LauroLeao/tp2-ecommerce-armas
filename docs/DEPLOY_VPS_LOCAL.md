@@ -48,6 +48,31 @@ exit
 
 O Keycloak gera e guarda suas chaves de assinatura no banco dessa instalação. O Quarkus usa OIDC e não precisa de uma chave privada de assinatura própria. O arquivo de credenciais, os backups e arquivos de chaves são ignorados pelo Git e excluídos do contexto de build.
 
+## Recuperação de senha
+
+Em um realm existente, aplique a configuração após iniciar a stack atualizada.
+
+```powershell
+docker compose --env-file deploy/vps/.env -f deploy/vps/docker-compose.yml exec -T keycloak /bin/bash /opt/keycloak/conf/configurar-recuperacao.sh
+```
+
+Para abrir a caixa de entrada de teste por esta máquina, habilite a porta de loopback temporariamente.
+
+```powershell
+docker compose --env-file deploy/vps/.env -f deploy/vps/docker-compose.yml -f deploy/vps/docker-compose.mail-local.yml up -d --no-deps mailpit
+```
+
+Solicite um link por **Esqueceu a senha?** com uma conta de teste e consulte o [Mailpit da VPS](http://localhost:8026/). Para voltar à configuração de porta única, execute o mesmo comando com apenas `-f deploy/vps/docker-compose.yml`.
+
+Para usar o Gmail como remetente, preencha `ARSENAL_GMAIL_USER` e `ARSENAL_GMAIL_APP_PASSWORD` em `deploy/vps/.env`. Use a senha de app da conta remetente. O arquivo adicional permite saída SMTP do Keycloak e mantém a publicação de portas da stack.
+
+```powershell
+docker compose --env-file deploy/vps/.env -f deploy/vps/docker-compose.yml -f deploy/docker-compose.gmail.yml up -d --wait
+docker compose --env-file deploy/vps/.env -f deploy/vps/docker-compose.yml -f deploy/docker-compose.gmail.yml exec -T keycloak /bin/bash /opt/keycloak/conf/configurar-recuperacao.sh
+```
+
+Para usar outro serviço de e-mail, configure `ARSENAL_SMTP_*` no arquivo de ambiente e disponibilize conectividade ao SMTP a partir do Keycloak. Informe em `ARSENAL_PUBLIC_URL` o endereço público HTTPS da loja, sem barra final. Na simulação local com `HTTP_PORT` diferente de 80, inclua a porta nessa URL. Recrie os serviços e reaplique a configuração do realm ao trocar esses valores.
+
 ## Operação
 
 Na raiz, use o mesmo arquivo de configuração em todas as operações:

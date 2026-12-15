@@ -33,6 +33,11 @@ services:
       retries: 15
     restart: unless-stopped
 
+  mailpit:
+    image: axllent/mailpit:v1.34.1
+    networks: [private]
+    restart: unless-stopped
+
   keycloak:
     image: quay.io/keycloak/keycloak:26.8.2
     command: ["start", "--import-realm"]
@@ -42,7 +47,18 @@ services:
       KC_DB_USERNAME: keycloak
       KC_DB_PASSWORD: ${ARSENAL_KC_DB_PASSWORD:?Execute o script de setup}
       KC_HTTP_ENABLED: "true"
-      KC_HOSTNAME: http://keycloak:8080
+      KC_HOSTNAME: ${ARSENAL_PUBLIC_URL:-http://localhost}
+      KC_HOSTNAME_BACKCHANNEL_DYNAMIC: "true"
+      KC_PROXY_HEADERS: xforwarded
+      ARSENAL_RECOVERY_LOGIN_URL: ${ARSENAL_PUBLIC_URL:-http://localhost}/login
+      ARSENAL_SMTP_HOST: ${ARSENAL_SMTP_HOST:-mailpit}
+      ARSENAL_SMTP_PORT: ${ARSENAL_SMTP_PORT:-1025}
+      ARSENAL_SMTP_FROM: ${ARSENAL_SMTP_FROM:-contas@arsenal.test}
+      ARSENAL_SMTP_AUTH: ${ARSENAL_SMTP_AUTH:-false}
+      ARSENAL_SMTP_USER: ${ARSENAL_SMTP_USER:-}
+      ARSENAL_SMTP_PASSWORD: ${ARSENAL_SMTP_PASSWORD:-}
+      ARSENAL_SMTP_STARTTLS: ${ARSENAL_SMTP_STARTTLS:-false}
+      ARSENAL_SMTP_SSL: ${ARSENAL_SMTP_SSL:-false}
       KC_HEALTH_ENABLED: "true"
       KC_BOOTSTRAP_ADMIN_USERNAME: keycloak-admin
       KC_BOOTSTRAP_ADMIN_PASSWORD: ${ARSENAL_KC_ADMIN_PASSWORD:?Execute o script de setup}
@@ -50,6 +66,7 @@ services:
       ARSENAL_KC_PROVISION_SECRET: ${ARSENAL_KC_PROVISION_SECRET:?Execute o script de setup}
     volumes:
       - ../../armas-api/src/main/resources/keycloak/arsenal-realm.json:/opt/keycloak/data/import/arsenal-realm.json:ro
+      - ../scripts/configurar-recuperacao.sh:/opt/keycloak/conf/configurar-recuperacao.sh:ro
     networks: [private]
     depends_on:
       keycloak-db:
@@ -89,6 +106,7 @@ services:
       ARSENAL_DB_USER: arsenal_app
       ARSENAL_DB_PASSWORD: ${ARSENAL_DB_PASSWORD:?Execute o script de setup}
       ARSENAL_KC_URL: http://keycloak:8080
+      ARSENAL_RECOVERY_LOGIN_URL: ${ARSENAL_PUBLIC_URL:-http://localhost}/login
       ARSENAL_KC_CLIENT_SECRET: ${ARSENAL_KC_CLIENT_SECRET:?Execute o script de setup}
       ARSENAL_KC_PROVISION_SECRET: ${ARSENAL_KC_PROVISION_SECRET:?Execute o script de setup}
       ARSENAL_S3_ENDPOINT: http://seaweedfs:8333

@@ -1,0 +1,14 @@
+services:
+  keycloak:
+    environment:
+      ARSENAL_SMTP_HOST: smtp.gmail.com
+      ARSENAL_SMTP_PORT: "587"
+      ARSENAL_SMTP_FROM: ${ARSENAL_GMAIL_USER:?Informe o e-mail remetente no .env}
+      ARSENAL_SMTP_AUTH: "true"
+      ARSENAL_SMTP_USER: ${ARSENAL_GMAIL_USER:?Informe o e-mail remetente no .env}
+      ARSENAL_SMTP_PASSWORD: ${ARSENAL_GMAIL_APP_PASSWORD:?Informe a senha de app do Gmail no .env}
+      ARSENAL_SMTP_STARTTLS: "true"
+      ARSENAL_SMTP_SSL: "false"
+    networks:
+      # Na VPS, acrescenta saída SMTP à conexão privada existente.
+      - default

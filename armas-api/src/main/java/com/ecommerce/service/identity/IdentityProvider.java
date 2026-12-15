@@ -11,6 +11,7 @@ public interface IdentityProvider {
     Tokens renovar(String refreshToken);
     void sair(String refreshToken);
     Optional<Conta> buscar(String email);
+    void enviarRedefinicaoSenha(String email);
     String criar(String email, String senha, String nome, String perfil);
     void atualizarEmail(String id, String email);
     void definirAtivo(String id, boolean ativo);

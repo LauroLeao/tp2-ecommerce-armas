@@ -10,6 +10,7 @@ Projeto acadêmico de e-commerce de airsoft e acessórios, desenvolvido com Angu
 - Endereços salvos no perfil e na finalização da compra. O cliente pode nomear, editar e escolher um endereço principal. Cada pedido mantém o endereço usado na entrega.
 - Upload, visualização, download e remoção de imagens PNG e JPEG de até 5 MB com SeaweedFS, compatível com a API S3.
 - Autenticação com Keycloak intermediada pelo Quarkus, cookies HttpOnly, perfis `ADMIN` e `CLIENTE`, proteção de rotas e logout. O cliente entra pela loja e o administrador pelo painel.
+- Recuperação de conta pelo link **Esqueceu a senha?**, com e-mail de redefinição emitido pelo Keycloak.
 - Carrinho, finalização simulada, histórico do cliente e gestão de pedidos. A confirmação desconta o estoque. Só um pedido pendente impede a exclusão do produto. Pedidos confirmados e cancelados preservam os dados dos itens no histórico.
 - Modos claro e escuro e menu de acessibilidade na loja e no painel. O menu oferece alto contraste, texto maior, espaçamento, alinhamento à esquerda, escala de cinza e redução de movimento. As preferências ficam salvas no navegador.
 - VLibras em uma janela móvel para traduzir trechos selecionados do conteúdo público e rótulos das telas. A Central de ajuda reúne perguntas comuns e um formulário de dúvidas com envio simulado.
@@ -42,7 +43,7 @@ O [guia da VPS local](docs/DEPLOY_VPS_LOCAL.md) descreve a execução no Windows
 
 Use Docker Compose, Java 21 e Node.js 24. Copie `.env.example` para `.env` na raiz e `armas-api/.env.example` para `armas-api/.env`. Preencha os valores conforme os exemplos e mantenha iguais as credenciais compartilhadas entre o Compose e o Quarkus. Configure o e-mail e a senha inicial do administrador no arquivo do back-end.
 
-Na raiz, suba o PostgreSQL, o Keycloak e o SeaweedFS:
+Na raiz, suba o PostgreSQL, o Keycloak, o SeaweedFS e o Mailpit:
 
 ```powershell
 docker compose up -d
@@ -64,6 +65,28 @@ npm.cmd start
 ```
 
 Abra a [loja em desenvolvimento](http://localhost:4200/). A API de desenvolvimento responde em `http://localhost:8080`.
+
+## Testar a recuperação de senha
+
+Para uma instalação de desenvolvimento que já existia, aplique a configuração ao realm atual após subir o Compose.
+
+```powershell
+docker compose exec -T keycloak /bin/bash /opt/keycloak/conf/configurar-recuperacao.sh
+```
+
+Na tela de login, clique em **Esqueceu a senha?** e informe o e-mail de uma conta de teste. Abra a [caixa local do Mailpit](http://localhost:8025/), siga o link de 15 minutos e volte à loja para entrar com a nova senha. O Mailpit mantém as mensagens de teste na instalação local. Consulte o [guia da VPS](docs/DEPLOY_VPS_LOCAL.md#recuperação-de-senha) para executar esse teste na stack de produção local e configurar um servidor de e-mail.
+
+### Enviar a recuperação pelo Gmail
+
+Gere uma [senha de app do Google](https://myaccount.google.com/apppasswords) na conta que será a remetente. A conta deve ter a verificação em duas etapas ativada. Preencha `ARSENAL_GMAIL_USER` com o endereço do remetente e `ARSENAL_GMAIL_APP_PASSWORD` com a senha de app no `.env` local, sem os espaços de exibição.
+
+```powershell
+docker compose -f docker-compose.yml -f deploy/docker-compose.gmail.yml up -d keycloak
+# Aguarde o Keycloak iniciar antes de aplicar a configuração ao realm existente.
+docker compose -f docker-compose.yml -f deploy/docker-compose.gmail.yml exec -T keycloak /bin/bash /opt/keycloak/conf/configurar-recuperacao.sh
+```
+
+O Keycloak envia o link ao endereço da conta que solicitou a redefinição. Na instalação local, abra o link no mesmo computador onde a aplicação está rodando.
 
 ## Testes
 

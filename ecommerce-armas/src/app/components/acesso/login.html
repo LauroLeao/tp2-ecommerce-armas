@@ -28,6 +28,8 @@
           </button>
           @if (form.controls.senha.hasError('required')) { <mat-error>Informe sua senha.</mat-error> }
         </mat-form-field>
+        <a class="login-recuperar" routerLink="/recuperar-senha"
+          [queryParams]="retornarCompra ? { retorno: 'finalizar-compra' } : {}">Esqueceu a senha?</a>
         <button mat-flat-button class="primary-button login-submit" type="submit" [disabled]="carregando">
           {{ carregando ? 'Entrando...' : 'Entrar' }}
         </button>

@@ -32,6 +32,7 @@ public class KeycloakIdentityProvider implements IdentityProvider {
     @ConfigProperty(name = "arsenal.keycloak.realm") String realm;
     @ConfigProperty(name = "arsenal.keycloak.client-secret") String clientSecret;
     @ConfigProperty(name = "arsenal.keycloak.provision-secret") String provisionSecret;
+    @ConfigProperty(name = "arsenal.keycloak.recovery-login-url") String recoveryLoginUrl;
     @Inject ObjectMapper json;
 
     private final HttpClient http = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(5)).build();
@@ -65,17 +66,40 @@ public class KeycloakIdentityProvider implements IdentityProvider {
     @Override
     public Optional<Conta> buscar(String email) {
         String bearer = tokenAdministrativo();
-        var resposta = admin("GET", "/users?username=" + encode(email) + "&exact=true", bearer, null);
-        if (resposta.statusCode() != 200) throw indisponivel();
-        JsonNode usuarios = ler(resposta.body());
-        if (!usuarios.isArray() || usuarios.isEmpty()) return Optional.empty();
-        String id = usuarios.get(0).path("id").asText();
-        if (id.isBlank()) throw indisponivel();
+        Optional<JsonNode> usuario = buscarUsuario(email, bearer);
+        if (usuario.isEmpty()) return Optional.empty();
+        String id = idUsuario(usuario.get());
         var papeis = admin("GET", "/users/" + id + "/role-mappings/realm", bearer, null);
         if (papeis.statusCode() != 200) throw indisponivel();
         Set<String> perfis = new HashSet<>();
         ler(papeis.body()).forEach(papel -> perfis.add(papel.path("name").asText()));
         return Optional.of(new Conta(id, Set.copyOf(perfis)));
+    }
+
+    @Override
+    public void enviarRedefinicaoSenha(String email) {
+        String bearer = tokenAdministrativo();
+        var usuario = buscarUsuario(email, bearer);
+        if (usuario.isEmpty() || !usuario.get().path("enabled").asBoolean()) return;
+
+        String caminho = "/users/" + idUsuario(usuario.get())
+                + "/execute-actions-email?lifespan=900&client_id=arsenal-backend&redirect_uri=" + encode(recoveryLoginUrl);
+        int status = admin("PUT", caminho, bearer, List.of("UPDATE_PASSWORD")).statusCode();
+        if (status != 204 && status != 404) throw indisponivel();
+    }
+
+    private Optional<JsonNode> buscarUsuario(String email, String bearer) {
+        var resposta = admin("GET", "/users?username=" + encode(email) + "&exact=true", bearer, null);
+        if (resposta.statusCode() != 200) throw indisponivel();
+        JsonNode usuarios = ler(resposta.body());
+        if (!usuarios.isArray()) throw indisponivel();
+        return usuarios.isEmpty() ? Optional.empty() : Optional.of(usuarios.get(0));
+    }
+
+    private String idUsuario(JsonNode usuario) {
+        String id = usuario.path("id").asText();
+        if (id.isBlank()) throw indisponivel();
+        return id;
     }
 
     @Override

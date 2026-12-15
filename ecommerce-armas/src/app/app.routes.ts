@@ -29,6 +29,7 @@ export const routes: Routes = [
     ]
   },
   { path: 'login', component: Login, canActivate: [redirecionarUsuarioAutenticado], title: 'Entrar' },
+  { path: 'recuperar-senha', loadComponent: () => import('./components/acesso/recuperar-senha').then(m => m.RecuperarSenha), title: 'Recuperar senha' },
   { path: 'cadastro', loadComponent: carregarFormularioCliente, canActivate: [redirecionarUsuarioAutenticado], title: 'Criar conta' },
   { path: 'painel', component: Painel, canActivate: [exigirPerfil()], title: 'Painel inicial' },
   { path: 'perfil', loadComponent: carregarFormularioCliente, canActivate: [exigirPerfil('CLIENTE')], resolve: { cliente: meuClienteResolver }, title: 'Meu perfil' },

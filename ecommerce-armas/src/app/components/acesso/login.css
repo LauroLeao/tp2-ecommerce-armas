@@ -13,6 +13,8 @@
 .login-panel form { display: grid; gap: 14px; margin-top: 32px; }
 .login-panel mat-form-field { width: 100%; }
 .login-submit, .login-register { width: 100%; min-height: 46px; }
+.login-recuperar { justify-self: end; color: var(--red-text); font-size: .875rem; }
+.login-voltar { margin-top: 12px; }
 .login-divider { display: flex; align-items: center; gap: 14px; color: var(--text-muted); margin: 24px 0; }
 .login-divider::before, .login-divider::after { content: ''; height: 1px; background: var(--panel-border); flex: 1; }
 @media (max-width: 790px) { .login-layout { grid-template-columns: 1fr; min-height: auto; gap: 0; max-width: 600px; } .login-intro { min-height: auto; padding: 20px 0 15px; } .login-watermark { display: none; } }

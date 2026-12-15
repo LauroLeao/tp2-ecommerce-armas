@@ -7,7 +7,7 @@ import { catchError, switchMap, throwError } from 'rxjs';
 import { AuthService } from './auth.service';
 
 const api = `${API_BASE_URL}/`;
-const semRenovacao = new Set(['auth/login', 'auth/cadastro', 'auth/refresh', 'auth/logout']);
+const semRenovacao = new Set(['auth/login', 'auth/cadastro', 'auth/refresh', 'auth/logout', 'auth/recuperar-senha']);
 
 export const authInterceptor: HttpInterceptorFn = (request, next) => {
   if (!request.url.startsWith(api)) return next(request);
